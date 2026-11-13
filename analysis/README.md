@@ -124,7 +124,7 @@ Find these in `outputs/<run>/evaluations.json` and the report's `<run>/evaluatio
 | `maximum_validated_progress` | Furthest credited distance along ordered gates, in metres | Measure partial performance without rewarding repeated sections |
 | `gates_passed` | Number of ordered forward gate crossings | Check progress validation |
 
-With the current settings, fitness is `progress_fraction + 2*completed + time_bonus + speed_bonus`. The completion bonus is implicit; it is not a separate recorded column. The full formulas and weights are in the main README and saved `config.json`. Fitness from different objectives is not directly comparable.
+With the current settings, fitness is `progress_fraction + 2*completed + time_bonus + speed_bonus - overlap_penalty` (the penalty is zero when disabled). The completion bonus is implicit; it is not a separate recorded column. The full formulas and weights are in the main README and saved `config.json`. Fitness from different objectives is not directly comparable.
 
 ### Time and speed
 
@@ -280,3 +280,15 @@ This loads the trusted saved genome and its own NEAT configuration. It preserves
 Space pauses and Escape stops. The final frame stays visible until the window is closed. Without `--live`, the same episode runs without a display. Closing early records `user_stopped: true`; this is an interrupted test, not an environment termination or completed lap.
 
 After the window closes, the result is saved in a new `outputs/transfer-.../champion_episode.json`, including source run, genome ID, embedded target configuration, metrics and trajectory. It can be viewed again with `python replay.py outputs/<transfer-folder>`. Transfer folders are episode records, not training populations, so `study.py` does not treat them as training runs.
+
+## Wheel-slip model and speed reward update (13 November 2026)
+
+New root-config training uses `dynamic_slip`. Saved older runs retain their original model, input scales and objective. The force model and parameter assumptions are explained in [PHYSICS_UPGRADE.md](../docs/PHYSICS_UPGRADE.md).
+
+New-model trajectories also contain `front_wheel_speed_rad_s`, `rear_wheel_speed_rad_s` (axle wheel angular velocities in rad/s) and `longitudinal_accel_m_s2` (body-axis force acceleration used for the next substep's quasi-static front/rear load transfer). These are internal state recordings, not extra neural-network inputs. Wheel radius is saved in the vehicle settings. Initial rolling wheel speed is vehicle speed divided by radius; wheelspin/locking changes that relationship while driving.
+
+When enabled, `overlap_penalty` is recorded in episode metrics and individual evaluation rows and copied into the analysis CSV. It is the positive amount subtracted from fitness for simultaneous throttle and braking, weighted by newly credited progress. It is bounded by its configured weight, defaults to zero in older configs, and does not penalise braking on its own. It is not presently a separate analysis plot.
+
+Current defaults are time weight 2, time reference 150 s, speed weight 0.25, speed reference 40 m/s and overlap penalty weight 0.05. Longitudinal speed normalisation is 80 m/s for new training. Use saved configuration values when analysing old runs. Fitness from these new settings must not be pooled with the previous objective, and changes in learning cannot be attributed to physics alone when reward settings also changed.
+
+The earlier descriptions of force histories not being recorded still apply: wheel rates/force acceleration are sampled with the trajectory, while tyre forces, slip ratios and per-substep axle loads are not continuously logged. They can be inspected through `vehicle.tyre_forces` at a supplied state, with the selected model's approximation.

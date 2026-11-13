@@ -21,3 +21,9 @@ The suite now has 69 passing tests, including partial-generation denominators, k
 All 73 tests pass in the development checkout. The same source was exported without Git history, local recordings, archives or the virtual environment and tested separately using the existing interpreter/dependencies. The export includes source, tests, settings, track assets and documentation. This checks that the tests do not depend on local experiment artifacts; it is not a fresh dependency-install test.
 
 The current `neat.cfg` uses 50 genomes. Earlier sections describe checks made before the analysis and transfer additions. No long training was run as part of repository cleanup.
+
+## Wheel slip and speed objective, 13 November 2026
+
+All 84 tests passed after adding `dynamic_slip`, front/rear longitudinal load transfer, axle wheel rotation, combined tyre saturation, the optional progress-weighted overlap penalty and the F1TENTH centerline importer. A technical-track baseline completed all three laps in 763.69 s. A two-generation/four-genome smoke run saved and reloaded its champion and snapshots with the new settings. A previous final champion retained exactly matching terminal metrics under its saved legacy settings. The actual upstream Monza CSV converted successfully in a temporary location (10× scale, 4460.84 m length, 22 m width). No external track data was committed.
+
+These are implementation/driveability checks, not evidence of improved evolution or calibrated dynamics. See [PHYSICS_UPGRADE.md](PHYSICS_UPGRADE.md) for model limitations and experimental settings.

@@ -46,7 +46,7 @@ class Replay:
         result = dict(a)
         for key in ("x", "y", "speed", "steering_angle", "maximum_validated_progress"):
             result[key] = a[key] + fraction * (b[key] - a[key])
-        for key in ("lateral_speed", "yaw_rate"):
+        for key in ("lateral_speed", "yaw_rate", "front_wheel_speed_rad_s", "rear_wheel_speed_rad_s", "longitudinal_accel_m_s2"):
             if key in a and key in b:
                 result[key] = a[key] + fraction * (b[key] - a[key])
         result["heading"] = wrap_to_pi(a["heading"] + fraction * wrap_to_pi(b["heading"] - a["heading"]))

@@ -50,7 +50,7 @@ class PopulationStatsTests(unittest.TestCase):
         config = load_config()
         stamp = datetime(2026, 11, 10, 14, 32, 5, tzinfo=timezone.utc)
         name = run_name(config, '../Grip study!', stamp)
-        self.assertTrue(name.startswith('grip-study-technical-dynamic-s42-'))
+        self.assertTrue(name.startswith('grip-study-technical-'+config['vehicle']['model'].replace('_','-')+'-s42-'))
         self.assertNotIn('/', name)
         config['seed'] = 7
         self.assertIn('-s7-', run_name(config, now=stamp))

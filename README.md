@@ -2,7 +2,7 @@
 
 I use this prototype to study whether NEAT can evolve a driver on a simulated track. Each network controls steering, throttle and braking. Its weights stay fixed during an episode; evolution changes the network between episodes.
 
-I started with an oval and a kinematic bicycle model. This Mac version uses a longer technical track, dynamic tyre forces and aerodynamic loads. Genome evaluation remains serial. The model is still a simplified experiment with demonstration parameters.
+I started with an oval and a kinematic bicycle model. This Mac version uses a longer technical track, wheel-slip tyre forces, longitudinal load transfer and aerodynamic loads. Genome evaluation remains serial. The model is still a simplified experiment with demonstration parameters.
 
 [Change notes](docs/CHANGES_SINCE_BASIC.md) explains the update in more detail, including the old and new fitness formulas and the reasons for adding a speed reward.
 
@@ -43,7 +43,7 @@ The input order is:
 - 5–13: nine boundary rays, from −90° to +90° relative to the car.
 - 14–15: relative path headings 30 m and 100 m ahead.
 
-Inputs are normalised using `observations` in `config.json`. Rays have a 150 m range. The speed scales are 30 m/s longitudinally and 10 m/s laterally, yaw uses 4 rad/s and offset uses 6 m. Lookahead angles are wrapped and divided by pi. These are ideal geometric inputs, including map information, not camera measurements.
+Inputs are normalised using `observations` in `config.json`. Rays have a 150 m range. The current speed scales are 80 m/s longitudinally and 10 m/s laterally, yaw uses 4 rad/s and offset uses 6 m. Lookahead angles are wrapped and divided by pi. These are ideal geometric inputs, including map information, not camera measurements.
 
 Three sigmoid outputs produce steering `2*y0 - 1`, throttle `y1` and brake `y2`. Braking reduces requested acceleration through `throttle * (1 - brake)`.
 
@@ -68,7 +68,9 @@ The parent pool belongs to each species, not a single global ranking. Mutation c
 
 ## Physics and tracks
 
-The dynamic bicycle model integrates longitudinal speed, lateral speed and yaw rate. Front and rear slip angles determine lateral axle forces:
+The active `dynamic_slip` bicycle model integrates body velocity, yaw rate and axle wheel rotation. It adds front/rear longitudinal load transfer and longitudinal slip. See [physics and speed update](docs/PHYSICS_UPGRADE.md) for equations, assumptions, settings and checks.
+
+The previous `dynamic` model remains available and uses the following lateral-priority axle equations:
 
 ```text
 alpha_front = steering - atan2(vy + lf * yaw_rate, vx)
@@ -77,7 +79,7 @@ Fy = clip(cornering_stiffness * alpha, -mu * Fz, mu * Fz)
 abs(Fx) <= sqrt((mu * Fz)^2 - Fy^2)
 ```
 
-Lateral forces get priority in the friction circle, leaving less grip for acceleration or braking in a corner. Static axle loads follow the CG position. Aerodynamic loads add:
+That legacy model gives lateral forces priority. The new model scales longitudinal and lateral forces together at the grip limit and shifts normal load between axles during acceleration/braking. Both models include aerodynamic loads:
 
 ```text
 drag = 0.5 * air_density * drag_area * speed^2
@@ -103,7 +105,7 @@ Drag opposes motion. Downforce increases available tyre load, with 45% applied a
 | Training limit | 500 generations or 7200 wall-clock seconds |
 | Evaluation | One genome at a time in the main process |
 
-These are demonstration parameters. The tyre law is saturated linear, with no wheel rotation, longitudinal slip, load transfer, temperature or wear. The car is not calibrated against measurements. An 80 m/s cap does not mean the car can reach that speed or take every corner at it.
+These are demonstration parameters. The new tyre law is regularised linear with combined-force saturation. There is no lateral load transfer, suspension, engine/gear map, ABS, tyre temperature or wear. The car is not calibrated against measurements. An 80 m/s cap does not mean the car can reach that speed or take every corner at it.
 
 `configs/oval.json` selects the original oval. `configs/monza.json` selects the supplied `tracks/monza.json` asset, which is not the active track. Asset lengths describe the supplied geometry, not official circuit accuracy. File tracks must have a simple closed reference path in metres. Saved run settings embed the loaded points.
 
@@ -114,12 +116,13 @@ Let `D` be track length times target laps. Fitness is:
 ```text
 progress = maximum_validated_progress / D
 completion = 2 if all target laps finish, otherwise 0
-time_bonus = 45 / (45 + mean_lap_time) if completed, otherwise 0
-speed_bonus = 0.5 / D * sum(new_progress * clip(forward_path_speed / 50, 0, 1))
-fitness = progress + completion + time_bonus + speed_bonus
+time_bonus = 2 * 150 / (150 + mean_lap_time) if completed, otherwise 0
+speed_bonus = 0.25 / D * sum(new_progress * clip(forward_path_speed / 40, 0, 1))
+overlap_penalty = 0.05 / D * sum(new_progress * throttle * brake)
+fitness = progress + completion + time_bonus + speed_bonus - overlap_penalty
 ```
 
-The constants come from `fitness` in `config.json`. The speed reward uses 50 m/s as its reference, independently of the 80 m/s cap. It credits only new maximum validated progress. Reversing or repeating a section cannot earn it again. The time reference is fixed, not derived from the baseline. Completion dominates incomplete runs. The first lap includes acceleration from rest.
+The constants come from `fitness` in `config.json`. The speed reward uses 40 m/s as its reference, independently of the 80 m/s cap. It credits only new maximum validated progress. Reversing or repeating a section cannot earn it again. The time reference is fixed, not derived from the baseline. Completion dominates incomplete runs. The first lap includes acceleration from rest. The small overlap penalty discourages simultaneous throttle and brake; braking alone is not penalised.
 
 Episodes stop on completion, leaving the road, invalid actions/states/progress, time limit, stalling or sustained wrong-way travel. Stalling means less than 1 m of new progress within 5 s. Wrong-way travel below −1 m/s for 1 s also stops the episode. Config validation and these runtime checks remain in place.
 
@@ -156,7 +159,7 @@ Trajectory colour runs from light yellow for slow segments to dark blue for fast
 
 | File | Purpose |
 | --- | --- |
-| `vehicle.py` | Kinematic/dynamic motion, axle forces, aero and car footprint |
+| `vehicle.py`, `slip_dynamics.py` | Legacy and wheel-slip motion, axle loads/forces, aero and footprint |
 | `track.py` | Oval and file geometry, rays, path projection, gates and previews |
 | `environment.py` | Episode loop, observations, scoring and termination |
 | `baseline.py` | Conservative rule-based driver using the same inputs |
@@ -166,6 +169,7 @@ Trajectory colour runs from light yellow for slow segments to dark blue for fast
 | `transfer.py` | Evaluate a saved champion on another track, with an optional live view |
 | `config.json`, `neat.cfg` | Simulation/training settings and NEAT settings |
 | `configs/`, `tracks/` | Alternative configs and required track assets |
+| `tools/import_f1tenth.py` | Convert a local F1TENTH centerline CSV into a separate track asset |
 | `tests/` | Physics, geometry, environment, training and replay checks |
 
 I use the baseline at a target speed of 12 m/s to check that the track is driveable. It is a conservative controller, so beating its time does not establish superiority over an optimised controller. To study learning properly, I still need several seeds, equal evaluation budgets and tests on unseen tracks. The earlier oval scores are not directly comparable: the track, physics and fitness have changed.
@@ -191,6 +195,7 @@ prototype/
 ├── config.json             # active simulation and training settings
 ├── neat.cfg                # NEAT settings
 ├── vehicle.py
+├── slip_dynamics.py
 ├── track.py
 ├── environment.py
 ├── baseline.py
@@ -198,6 +203,7 @@ prototype/
 ├── population_stats.py
 ├── replay.py
 ├── transfer.py
+├── tools/                  # optional track importer
 ├── configs/                # alternative oval and Monza settings
 ├── tracks/                 # technical and Monza geometry
 ├── analysis/               # study script and recording reference
