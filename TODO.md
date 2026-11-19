@@ -55,7 +55,7 @@ The aim here is to explain whether the whole population improves, what changes i
 
 - [ ] Choose and save a list of distinct seeds before the main experiments. The number of runs depends on the compute time available.
 - [ ] Use the same number of completed evaluations for comparisons. Record wall-clock time separately.
-- [ ] Add an evaluation-count stopping option, so a faster laptop or extra plotting does not change the learning budget.
+- [x] Add an evaluation-count stopping option, so a faster laptop or extra plotting does not change the learning budget.
 - [ ] Keep the task, input scales, reward, population settings and recording options fixed within each condition.
 - [ ] Add a batch script that saves the experiment settings and starts separate runs without overwriting results.
 - [ ] Compare curves at shared evaluation counts. Do not extend a curve beyond where a run actually stopped.
@@ -98,11 +98,11 @@ The question is which training conditions transfer, how consistently across seed
 
 ## Recording and code checks
 
-- [ ] Save the Git commit, whether there are uncommitted changes, and a source snapshot or code hash with each run. Matching settings alone do not prove the code was identical.
-- [ ] Save hardware and OS information when comparing execution times.
-- [ ] Add a recording-format version and keep older outputs readable.
+- [x] Save the Git commit, whether there are uncommitted changes, and a source snapshot or code hash with each run. Matching settings alone do not prove the code was identical.
+- [x] Save hardware and OS information when comparing execution times.
+- [x] Add a recording-format version and keep older outputs readable.
 - [ ] Check the fields analysis depends on and give clear errors for missing or malformed data.
-- [ ] Make record writes atomic so an interrupted write does not damage a JSON file. Save useful partial-run status and distinguish budget expiry, manual stop and crashes.
+- [x] Replace training JSON files atomically and record lifecycle status, budget expiry, manual stops and failures. This is per-file protection; forced kills can still lose the current generation. Full recovery checkpoints remain future work.
 - [ ] If I study training speed, time simulation, recording and finalisation separately.
 - [ ] Only save extra genomes for a specific analysis need. Full-population checkpoints can come later if resuming evolution is needed.
 - [ ] Keep tests for known statistics, ties, partial generations, old recordings, comparison groups and leaving source files unchanged.
@@ -113,7 +113,7 @@ The question is which training conditions transfer, how consistently across seed
 - [ ] Simplify the generated report wording, especially the settings-group ID and metadata-completeness flag.
 - [ ] Keep implemented features, measured results and future plans clearly separated.
 - [ ] Review and commit the current work without mixing in unrelated local edits.
-- [ ] Rebuild the supervisor ZIP. The old ZIP does not include later analysis and transfer changes automatically.
+- [ ] If another supervisor ZIP is needed, create it from the committed source. Older ZIPs are archived under `.archive/legacy-packages/`.
 - [ ] Keep original training recordings and settings. CSVs and figures can be regenerated from them.
 
 ## Order I would follow

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 from environment import ROOT, load_config as _load_config
-from replay import Renderer, export_plot, load_replay, play, speed_color
+from replay import FollowCamera, Renderer, export_plot, load_replay, play, speed_color
 
 
 def load_config():
@@ -78,6 +78,118 @@ class ReplayTests(unittest.TestCase):
                 data["trajectory"][1]["speed"] = -1
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 self.load(data)
+
+    def test_follow_camera_smoothing_and_reset(self):
+        row = {"x":0., "y":0., "heading":0., "speed":0.}
+        a, b = FollowCamera(), FollowCamera()
+        a.update(row,0); b.update(row,0)
+        moved = {**row,"x":100.}
+        a.update(moved,.2)
+        for _ in range(20): b.update(moved,.01)
+        self.assertAlmostEqual(a.x,b.x)
+        self.assertAlmostEqual(a.y,b.y)
+        self.assertGreater(a.x,6.)
+        self.assertLess(a.x,106.)
+        a.reset();self.assertEqual(a.update(moved,0),(106.,0.))
+
+    def test_follow_minimap_zoom_toggle_and_static_view(self):
+        replay = self.load()
+        renderer = Renderer(replay, view="follow", camera_span_m=140., immersive=False)
+        surface = renderer.draw(.5)
+        row = replay.sample(.5)
+        x,y = renderer.map_point(row["x"],row["y"])
+        self.assertTrue(0 <= x < renderer.minimap_rect.width)
+        self.assertTrue(0 <= y < renderer.minimap_rect.height)
+        pixel = surface.get_at((renderer.minimap_rect.x+x,renderer.minimap_rect.y+y))
+        self.assertEqual(pixel.r,255)
+        location = renderer.map_point(row["x"],row["y"])
+        renderer.zoom(.5);renderer.draw(.5)
+        self.assertEqual(renderer.map_point(row["x"],row["y"]),location)
+        self.assertAlmostEqual(renderer.scale,renderer.surface.get_width()/70)
+        renderer.draw(.5,static=True)
+        self.assertEqual(renderer.scale,renderer.overview_transform[0])
+        renderer.toggle_view();self.assertEqual(renderer.view,"overview")
+        renderer.draw(.5)
+        renderer.toggle_view();self.assertEqual(renderer.view,"follow")
+        renderer.draw(0.)
+        for span in (0,float("nan"),True,1001):
+            with self.assertRaises(ValueError):Renderer(replay,camera_span_m=span)
+        with self.assertRaises(ValueError):Renderer(replay,view="invalid")
+        play(replay,view="overview",headless=True,frames=2)
+
+    def test_speed_camera_is_bounded_and_frame_rate_independent(self):
+        row = {"x":0.,"y":0.,"heading":0.,"speed":0.}
+        a,b=FollowCamera(),FollowCamera()
+        a.update(row,0);b.update(row,0)
+        fast={**row,"speed":40.}
+        a.update(fast,.5)
+        for _ in range(50):b.update(fast,.01)
+        self.assertAlmostEqual(a.speed_zoom,b.speed_zoom)
+        self.assertGreater(a.speed_zoom,0.)
+        self.assertLessEqual(a.speed_zoom,.12)
+        before=a.speed_zoom
+        a.update(fast,0)
+        self.assertEqual(a.speed_zoom,before)
+        a.reset();self.assertEqual(a.speed_zoom,0.)
+
+    def test_marker_blur_scales_with_speed_and_respects_pause_toggle(self):
+        from replay_effects import marker_blur_offset
+        base={"speed":0.,"heading":0.}
+        self.assertEqual(marker_blur_offset(base,10),(0.,0.))
+        slow=marker_blur_offset({**base,"speed":10.},10)
+        fast=marker_blur_offset({**base,"speed":25.},10)
+        self.assertGreater(fast[0],slow[0])
+        self.assertEqual(fast[1],0.)
+        self.assertLessEqual(math.hypot(*marker_blur_offset({**base,"speed":80.},50)),36.)
+        self.assertEqual(marker_blur_offset({**base,"speed":25.},10,enabled=False),(0.,0.))
+        vertical=marker_blur_offset({**base,"speed":25.,"heading":math.pi/2},10)
+        self.assertAlmostEqual(vertical[0],0.)
+        self.assertLess(vertical[1],0.)
+        data=deepcopy(self.data);data["trajectory"][-1]["speed"]=30
+        renderer=Renderer(self.load(data),view="follow")
+        renderer.draw(.5)
+        self.assertIsNotNone(renderer.marker_blur_layer)
+        renderer.draw(.5,paused=True)
+        renderer.immersive=False;renderer.draw(.5)
+
+    def test_acceleration_zoom_out_and_braking_zoom_in(self):
+        replay=self.load()
+        self.assertAlmostEqual(replay.acceleration(.5),2.)
+        self.assertEqual(replay.acceleration(0.),0.)
+        base={"x":0.,"y":0.,"heading":0.,"speed":25.}
+        accelerating,braking=FollowCamera(),FollowCamera()
+        accelerating.update({**base,"camera_acceleration":4.},.5)
+        braking.update({**base,"camera_acceleration":-8.},.5)
+        self.assertGreater(accelerating.speed_zoom,0.)
+        self.assertLess(braking.speed_zoom,0.)
+        self.assertLessEqual(accelerating.speed_zoom,.075)
+        self.assertGreaterEqual(braking.speed_zoom,-.06)
+        self.assertGreater(accelerating.speed_zoom,braking.speed_zoom)
+
+    def test_kerb_slabs_are_continuous_at_joins_and_lap_seam(self):
+        from replay_effects import build_kerbs
+        renderer=Renderer(self.load())
+        cells=build_kerbs(renderer.track)
+        self.assertEqual(len(cells)%4,0)
+        for side in (0,1):
+            chain=cells[side::2]
+            for i,current in enumerate(chain):
+                following=chain[(i+1)%len(chain)]
+                self.assertAlmostEqual(current[1][4][0],following[1][0][0])
+                self.assertAlmostEqual(current[1][4][1],following[1][0][1])
+                self.assertNotEqual(current[-1],following[-1])
+
+    def test_car_rendering_preserves_recording_and_random_state(self):
+        import random
+        replay = self.load()
+        before = deepcopy((replay.metrics,replay.trajectory,replay.times))
+        rng = random.getstate()
+        renderer = Renderer(replay,view="follow")
+        renderer.draw(.5)
+        self.assertEqual((replay.metrics,replay.trajectory,replay.times),before)
+        self.assertEqual(random.getstate(),rng)
+        renderer.draw(0.,paused=True)
+        renderer.draw(1.,static=True)
 
     def test_png_export_and_headless_animation(self):
         replay = self.load()

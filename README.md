@@ -18,9 +18,11 @@ python -m unittest discover -s tests -q
 python train.py --generations 2 --budget-seconds 120 --render-every 0
 ```
 
+For the exact dependency snapshot tested on the development Mac, use `python -m pip install -r requirements-lock.txt` with the Python version listed at the top of that file. Other Python/platform combinations have not been checked with those pins. The broader `requirements.txt` remains available for compatible installations.
+
 On Debian/Ubuntu, you may need `python3-venv` to create the environment. For normal training, run `python train.py`. That uses the full limits below. The short command above is a smoke run, not enough training to establish learning performance.
 
-No previous training artifacts are included in the supervisor ZIP. New runs go inside `outputs/`, named by track, vehicle model, seed and UTC time, for example `technical-dynamic-s42-20261110-143205-123456Z`. Add `--name grip-study` to prefix an experiment label. `--output PATH` still selects an exact new folder. Existing runs are never renamed or overwritten.
+Training recordings and generated reports are kept locally and excluded from Git. New runs go inside `outputs/`, named by track, vehicle model, seed and UTC time, for example `technical-dynamic-s42-20261110-143205-123456Z`. Add `--name grip-study` to prefix an experiment label. `--output PATH` still selects an exact new folder. Existing runs are never renamed or overwritten.
 
 ```sh
 python baseline.py
@@ -30,7 +32,7 @@ python train.py --reload outputs/<training-folder>
 python track.py --plot outputs/track.png
 ```
 
-Replace `<training-folder>` with the folder printed by training. Use a new filename for exports. Space pauses replay, arrows seek five seconds, R restarts and Escape closes it. Replay animates recorded samples; `--reload` drives a fresh episode with the saved network. Only load trusted pickle genomes. Reloading a champion does not resume evolution: the full population is not saved.
+Replace `<training-folder>` with the folder printed by training. Use a new filename for exports. Replay opens in a close follow view with a smooth world-up camera and a corner minimap. Space pauses, arrows seek five seconds, R restarts and Escape closes it. F switches between follow and whole-track views; +/- or the mouse wheel changes the follow zoom. Replay animates recorded samples; `--reload` drives a fresh episode with the saved network. Only load trusted pickle genomes. Reloading a champion does not resume evolution: the full population is not saved.
 
 ## Evaluation and evolution
 
@@ -165,7 +167,7 @@ Trajectory colour runs from light yellow for slow segments to dark blue for fast
 | `baseline.py` | Conservative rule-based driver using the same inputs |
 | `train.py` | Serial NEAT evaluation, naming, saving and champion reload |
 | `population_stats.py` | Evaluated-population and species summaries |
-| `replay.py` | Recorded playback and PNG export |
+| `replay.py`, `replay_effects.py` | Recorded playback, follow-camera drawing and PNG export |
 | `transfer.py` | Evaluate a saved champion on another track, with an optional live view |
 | `config.json`, `neat.cfg` | Simulation/training settings and NEAT settings |
 | `configs/`, `tracks/` | Alternative configs and required track assets |
@@ -202,13 +204,46 @@ prototype/
 ├── train.py
 ├── population_stats.py
 ├── replay.py
+├── replay_effects.py
 ├── transfer.py
 ├── tools/                  # optional track importer
 ├── configs/                # alternative oval and Monza settings
 ├── tracks/                 # technical and Monza geometry
 ├── analysis/               # study script and recording reference
 ├── tests/
-└── docs/                   # change notes, validation and GitHub setup
+└── docs/                   # change notes, physics, rendering and validation
 ```
 
 Training creates `outputs/`; analysis creates `analysis/reports/`. Both are ignored by Git, along with archives, environments and machine-specific files. Saved champions are therefore not included in a fresh clone. Run training first or obtain a trusted recording separately before trying replay or transfer.
+
+## Follow-camera replay
+
+```sh
+python replay.py outputs/<training-folder>
+python replay.py outputs/<training-folder> --camera-span 100
+python replay.py outputs/<training-folder> --view overview
+```
+
+The span is the visible width in metres (40–1000; default 140). Smaller values bring the car closer. The camera keeps the world orientation fixed, smooths its position and looks slightly ahead. The minimap marks the car's current position and heading. Front wheels show the recorded actual steering angle. The follow view shows the last eight simulated seconds of trail; overview and static exports show the full available trajectory.
+
+Changing view or seeking resets the camera so it does not fly across the circuit. The camera is visual only: it does not smooth or alter the recorded driving line, speed or steering. Static PNG exports remain whole-track plots. Live transfer tests also use the follow view, with F and zoom controls available.
+
+The close view draws a generic Formula-style car with open wheels, front/rear wings, sidepods and a cockpit. Its front wheels follow the actual recorded steering angle. A larger km/h display shows speed. The styling does not change the simulated rectangle used for collision checks. Static exports and overview keep their simpler car marker for readability.
+
+Continuous red/white kerbs now follow both track edges, with slab joints, bevels and a subtle speed-dependent blur. The follow camera eases slightly outward under acceleration and inward under braking, using the recorded speed change. The adjustment is bounded to -6% / +7.5% of the base camera span. V toggles the camera response and kerb blur; `--plain-camera` starts with both off. Kerbs and asphalt texture stay visible. The car, minimap, HUD and road outline stay sharp.
+
+See [replay rendering notes](docs/REPLAY_RENDERING.md) for controls, game-camera references and the distinction between decorative kerbs and the simulator's road limits. The replay does not change physical motion or timing.
+
+## Repeatable experiments
+
+For comparisons, fix an evaluation budget as well as the task and seed list:
+
+```sh
+python train.py --name pilot --seed 42 --generations 500 --max-evaluations 1000 --budget-seconds 259200 --render-every 0
+```
+
+Training stops at the first limit: generations, finished evaluations or wall time. Set generous generation/time limits if evaluation count is the comparison budget. A partial episode receives no fitness. The same seed and unchanged source/settings should reproduce serial evolution when the evaluation budget is reached; wall-time stopping alone need not stop at the same genome.
+
+Each run saves `provenance.json` with the Git revision, dirty flag, runtime source hashes, recording version and basic hardware information. `status.json` distinguishes training, finalising, completion and failure. A single Ctrl+C during evolution stops training and saves completed evaluations and the best available champion. Final reload, baseline evaluation and plotting can take additional time. A second interrupt or a forced process kill can prevent finalisation. JSON documents are replaced atomically; separate files are not one transaction, and an abrupt kill can lose work since the last generation save.
+
+This is ready for controlled pilot experiments, not a validated vehicle simulator. Tyre parameters remain illustrative, transfer can fail, and analysis defaults can select a partial generation. Choose a complete generation explicitly for population comparisons. Research still needs repeated seeds, held-out circuits and uncertainty estimates; see `TODO.md`.

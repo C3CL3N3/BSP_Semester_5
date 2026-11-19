@@ -27,3 +27,15 @@ The current `neat.cfg` uses 50 genomes. Earlier sections describe checks made be
 All 84 tests passed after adding `dynamic_slip`, front/rear longitudinal load transfer, axle wheel rotation, combined tyre saturation, the optional progress-weighted overlap penalty and the F1TENTH centerline importer. A technical-track baseline completed all three laps in 763.69 s. A two-generation/four-genome smoke run saved and reloaded its champion and snapshots with the new settings. A previous final champion retained exactly matching terminal metrics under its saved legacy settings. The actual upstream Monza CSV converted successfully in a temporary location (10× scale, 4460.84 m length, 22 m width). No external track data was committed.
 
 These are implementation/driveability checks, not evidence of improved evolution or calibrated dynamics. See [PHYSICS_UPGRADE.md](PHYSICS_UPGRADE.md) for model limitations and experimental settings.
+
+## Experiment readiness review, 19 November 2026
+
+All 96 tests passed in a source-only temporary copy using the development virtual environment. The copy excluded local recordings, archives, Git history and the environment itself. This checks that the project does not depend on existing experiment files; it is not a fresh dependency-install test. `requirements-lock.txt` records the exact tested dependency snapshot and its Python/platform context.
+
+New checks cover evaluation-count stopping, a partially evaluated generation, Ctrl+C champion finalisation, failure status, preserving an existing run, atomic JSON replacement after a serialisation failure, and separating analysis groups by recorded source hash. Existing checks cover deterministic evolution/reload, wheel-slip/load-transfer behaviour, timestep sensitivity, track validation, transfer, replay and old analysis formats.
+
+A separate command-line smoke run used the active technical-track `dynamic_slip` settings with two finished evaluations and rendering disabled. It stopped at the evaluation limit, verified its reloaded champion and completed finalisation. The conservative baseline finished all three laps in 763.69 simulated seconds. Analysis generated its CSVs and figures from those records. This checks the workflow, not learning performance. The smoke run and report remain in the ignored output areas.
+
+The source tree keeps code, tests, settings, tracks and documentation. Older root-level ZIPs were moved into `.archive/legacy-packages/`; existing experiment recordings were preserved. The existing replay camera/effects work is included in this review. Interactive playback was not manually checked during this cleanup.
+
+Ready for controlled pilot experiments with fixed settings, source identity and evaluation budgets. This does not establish tyre calibration, numerical stability for arbitrary settings or transfer to unseen circuits. Full-population resume, batch experiments and several analysis improvements remain in `TODO.md`. Atomic writes protect each JSON file, not a multi-file transaction or the unsaved current generation after a forced kill.
