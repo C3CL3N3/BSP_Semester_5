@@ -38,3 +38,15 @@ Threshold 2.0 should make species separation easier than 3.0, but it is not know
 Compare species development, pairwise spread, representative distance, failures, time to first one-lap success, completed-evaluation counts and per-generation runtime. Report target completion with its lap target explicitly. Mean lap times include different proportions of standing-start acceleration. Do not compare raw fitness as though it were the same objective.
 
 The two conditions change threshold and target laps together. One seed and two simultaneous changes do not isolate either effect. A later four-condition design (3/3, 2/3, 3/2, 2/2) with repeated seeds would be needed to separate the effects and their interaction. These runs are development data, not main-study results.
+
+## Overnight extension
+
+`overnight.py` completes the missing full-NEAT conditions (threshold 2 with three laps, threshold 3 with two laps) and adds fixed topology at threshold 2 with two laps. It reuses the frozen runtime source, track and initial numerical population from the completed two-condition experiment. All three new jobs use seed 143, population 50, a 50-generation / 2500-evaluation maximum, the same 2400 s episode cap and an eight-hour training limit each. Finalisation is additional.
+
+The three jobs run concurrently with one numerical thread each. Fixed topology is checked at every evaluated generation for zero hidden nodes and all 48 enabled direct connections. The final report combines all five conditions, uses shared complete generations, and keeps the difference in concurrency between old and new timing measurements explicit. It does not alter the main study or claim repeated-seed evidence.
+
+```sh
+.venv/bin/python experiments/threshold_laps/overnight.py
+```
+
+Use `--prepare-only` to verify the matched setup without launching. Each invocation creates a new output folder. The prepared source snapshot and reference-experiment path must remain available until final analysis finishes.
