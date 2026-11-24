@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from environment import Environment, ROOT, load_config
-from vehicle import Action, advance
+from physics import Action, advance
 
 
 class SpeedObjectiveTests(unittest.TestCase):

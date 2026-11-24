@@ -4,7 +4,7 @@ from dataclasses import replace
 import math
 import unittest
 
-from vehicle import Action, VehicleConfig, VehicleState, aerodynamic_forces, advance, tyre_forces
+from physics import Action, VehicleConfig, VehicleState, aerodynamic_forces, advance, tyre_forces
 
 
 class AerodynamicsTests(unittest.TestCase):

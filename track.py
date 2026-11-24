@@ -15,7 +15,7 @@ import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from shapely.prepared import prep
 
-from vehicle import VehicleConfig, VehicleState, footprint_corners, wrap_to_pi
+from physics import VehicleConfig, VehicleState, footprint_corners, wrap_to_pi
 
 
 def _number(name, value, *, positive=False):

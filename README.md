@@ -161,7 +161,7 @@ Trajectory colour runs from light yellow for slow segments to dark blue for fast
 
 | File | Purpose |
 | --- | --- |
-| `vehicle.py`, `slip_dynamics.py` | Legacy and wheel-slip motion, axle loads/forces, aero and footprint |
+| `physics/vehicle.py`, `physics/slip_dynamics.py` | Legacy and wheel-slip motion, axle loads/forces, aero and footprint |
 | `track.py` | Oval and file geometry, rays, path projection, gates and previews |
 | `environment.py` | Episode loop, observations, scoring and termination |
 | `baseline.py` | Conservative rule-based driver using the same inputs |
@@ -196,8 +196,7 @@ prototype/
 ├── requirements.txt
 ├── config.json             # active simulation and training settings
 ├── neat.cfg                # NEAT settings
-├── vehicle.py
-├── slip_dynamics.py
+├── physics/                # vehicle models, tyre forces and integration
 ├── track.py
 ├── environment.py
 ├── baseline.py
@@ -208,7 +207,7 @@ prototype/
 ├── transfer.py
 ├── tools/                  # optional track importer
 ├── configs/                # alternative oval and Monza settings
-├── tracks/                 # technical and Monza geometry
+├── tracks/                 # technical, Monza and Budapest geometry
 ├── analysis/               # study script and recording reference
 ├── tests/
 └── docs/                   # change notes, physics, rendering and validation
@@ -235,6 +234,8 @@ Continuous red/white kerbs now follow both track edges, with slab joints, bevels
 See [replay rendering notes](docs/REPLAY_RENDERING.md) for controls, game-camera references and the distinction between decorative kerbs and the simulator's road limits. The replay does not change physical motion or timing.
 
 ## Repeatable experiments
+
+The planned study is described in [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md). It uses Monza, Spielberg and Budapest, five evolution seeds, a fixed-topology comparison and a 3 × 3 transfer table. The technical circuit is excluded. The revised protocol makes the final common evaluation budget conditional on feasibility, explains length-based episode limits, and separates development pilots from the main study. The older prepared batch is superseded and needs revised configs before launch.
 
 For comparisons, fix an evaluation budget as well as the task and seed list:
 

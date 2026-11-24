@@ -123,6 +123,8 @@ class TrainingTests(unittest.TestCase):
             provenance = json.loads((output / "provenance.json").read_text())
             self.assertEqual(len(provenance["source_sha256"]), 64)
             self.assertIn("train.py", provenance["source_files_sha256"])
+            self.assertIn("physics/vehicle.py", provenance["source_files_sha256"])
+            self.assertIn("physics/slip_dynamics.py", provenance["source_files_sha256"])
             self.assertIn("hardware", provenance)
             status = json.loads((output / "status.json").read_text())
             self.assertEqual(status, {"phase": "complete", "stop_reason": "evaluation_limit"})

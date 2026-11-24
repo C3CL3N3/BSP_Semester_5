@@ -25,6 +25,7 @@ coverage.xml
 /results/
 /reports/
 /.archive/
+/docs/
 *.zip
 *.log
 

@@ -16,7 +16,7 @@ from pathlib import Path
 from shapely.geometry import box
 
 from track import Track
-from vehicle import VehicleConfig, VehicleState, footprint_corners, wrap_to_pi
+from physics import VehicleConfig, VehicleState, footprint_corners, wrap_to_pi
 from replay_effects import formula_car, speed_display, roadside_markers, road_texture, build_kerbs
 
 

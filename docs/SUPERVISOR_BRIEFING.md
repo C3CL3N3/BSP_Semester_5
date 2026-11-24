@@ -129,7 +129,7 @@ For a partial generation, rates use only finished evaluations. Unevaluated genom
 | Location | Purpose |
 | --- | --- |
 | `train.py`, `population_stats.py` | Evaluate genomes and record population/species statistics |
-| `environment.py`, `vehicle.py`, `track.py` | Episodes, physics, geometry and validated progress |
+| `environment.py`, `physics/vehicle.py`, `track.py` | Episodes, physics, geometry and validated progress |
 | `analysis/study.py` | Read training outputs and generate CSVs, plots and a report |
 | `analysis/README.md` | Full reference for recorded fields, units, locations and interpretation |
 | `transfer.py` | Evaluate a saved champion on another track without training |

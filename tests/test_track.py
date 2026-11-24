@@ -8,7 +8,7 @@ import unittest
 from shapely.geometry import Point
 
 from track import ProgressTracker, Track
-from vehicle import VehicleConfig, VehicleState
+from physics import VehicleConfig, VehicleState
 
 
 class TrackTests(unittest.TestCase):

@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 
 from track import ProgressTracker, Track
-from vehicle import Action, VehicleConfig, advance, body_velocities, wrap_to_pi
+from physics import Action, VehicleConfig, advance, body_velocities, wrap_to_pi
 
 ROOT = Path(__file__).resolve().parent
 

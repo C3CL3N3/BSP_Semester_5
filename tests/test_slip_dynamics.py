@@ -4,8 +4,8 @@ from dataclasses import replace
 import math
 import unittest
 
-from vehicle import VehicleConfig, VehicleState, Action, advance, tyre_forces
-from slip_dynamics import axle_loads
+from physics import VehicleConfig, VehicleState, Action, advance, tyre_forces
+from physics.slip_dynamics import axle_loads
 
 
 class SlipDynamicsTests(unittest.TestCase):

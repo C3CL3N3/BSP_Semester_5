@@ -21,7 +21,7 @@ import tempfile
 import neat
 
 from environment import Environment, ROOT, load_config
-from vehicle import Action
+from physics import Action
 from population_stats import summarise
 
 
@@ -193,7 +193,8 @@ def _json(path, value):
 
 def provenance():
     """Record runtime source identity without including local data or secrets."""
-    paths = sorted([*ROOT.glob("*.py"), *(ROOT / "analysis").glob("*.py"),
+    paths = sorted([*ROOT.glob("*.py"), *(ROOT / "physics").glob("*.py"),
+                    *(ROOT / "analysis").glob("*.py"),
                     *(ROOT / "tools").glob("*.py")])
     hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
               for path in paths}

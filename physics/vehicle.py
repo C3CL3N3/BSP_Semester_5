@@ -183,7 +183,7 @@ def advance(state: VehicleState, action: Action, config: VehicleConfig | Mapping
     _validate_state(state, cfg)
     command = action.bounded()
     if cfg.model == "dynamic_slip":
-        from slip_dynamics import advance_slip
+        from .slip_dynamics import advance_slip
         return advance_slip(state, command, cfg, dt)
     if cfg.model == "dynamic":
         return _advance_dynamic(state, command, cfg, dt)
@@ -278,7 +278,7 @@ def tyre_forces(state: VehicleState, action: Action, config: VehicleConfig | Map
     """Inspect axle slip, load and friction-limited forces at the current state."""
     cfg = _config(config)
     if cfg.model == "dynamic_slip":
-        from slip_dynamics import slip_forces
+        from .slip_dynamics import slip_forces
         return slip_forces(state, action.bounded(), cfg)[0]
     if cfg.model != "dynamic":
         raise ValueError("Tyre forces require the dynamic model.")

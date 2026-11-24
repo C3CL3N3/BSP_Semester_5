@@ -7,7 +7,7 @@ Axle parameters are demonstration assumptions, not fitted tyre measurements.
 
 import math
 
-from vehicle import (VehicleState, TyreForces, aerodynamic_forces, body_velocities,
+from .vehicle import (VehicleState, TyreForces, aerodynamic_forces, body_velocities,
                      wrap_to_pi, _clip, _validate_state)
 
 

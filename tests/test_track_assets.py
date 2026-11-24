@@ -8,7 +8,7 @@ import json
 
 from environment import ROOT, Environment, load_config
 from track import Track, ProgressTracker
-from vehicle import VehicleState, VehicleConfig
+from physics import VehicleState, VehicleConfig
 
 
 class TrackAssetTests(unittest.TestCase):
