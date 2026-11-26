@@ -4,7 +4,7 @@ from dataclasses import replace
 import math
 import unittest
 
-from vehicle import Action, VehicleConfig, VehicleState, advance, body_velocities, tyre_forces
+from physics import Action, VehicleConfig, VehicleState, advance, body_velocities, tyre_forces
 
 
 class DynamicVehicleTests(unittest.TestCase):

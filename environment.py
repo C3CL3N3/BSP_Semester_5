@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 
 from track import ProgressTracker, Track
-from vehicle import Action, VehicleConfig, advance, body_velocities, wrap_to_pi
+from physics import Action, VehicleConfig, advance, body_velocities, wrap_to_pi
 
 ROOT = Path(__file__).resolve().parent
 
@@ -51,6 +51,12 @@ class Environment:
             raise ValueError("speed_bonus_weight must be finite and in [0, 1].")
         self.reference_speed = fitness.get("reference_speed_m_s", self.vehicle_config.max_speed_m_s)
         _positive("reference_speed_m_s", self.reference_speed)
+        self.overlap_penalty_weight = fitness.get("overlap_penalty_weight", 0.0)
+        if (isinstance(self.overlap_penalty_weight, bool)
+                or not isinstance(self.overlap_penalty_weight, (int, float))
+                or not math.isfinite(self.overlap_penalty_weight)
+                or not 0 <= self.overlap_penalty_weight <= 0.25):
+            raise ValueError("overlap_penalty_weight must be in [0, 0.25].")
         self.observation_config = self.config["observations"]
         for key in ("physics_dt_s", "controller_dt_s", "max_episode_s",
                     "stall_timeout_s", "stall_progress_m", "wrong_way_timeout_s"):
@@ -95,6 +101,10 @@ class Environment:
         self.state.speed = self.vehicle_config.initial_speed_m_s
         if not self.track.contains_vehicle(self.state, self.vehicle_config):
             raise ValueError("Vehicle does not fit on the road at spawn.")
+        if self.vehicle_config.model == "dynamic_slip":
+            omega = self.state.speed / self.vehicle_config.wheel_radius_m
+            self.state.front_wheel_speed_rad_s = omega
+            self.state.rear_wheel_speed_rad_s = omega
         self.progress = ProgressTracker(self.track, self.target_laps)
         self.lap_times = []
         self._last_lap_finish = 0.0
@@ -105,6 +115,7 @@ class Environment:
         self._progress_anchor = 0.0
         self._last_progress_time = 0.0
         self._speed_reward_distance = 0.0
+        self._overlap_distance = 0.0
         self._wrong_way_steps = 0
         self.min_speed_after_lap = None
         self.max_speed_after_lap = None
@@ -147,8 +158,10 @@ class Environment:
         time_bonus = (self.time_bonus_weight * self.reference_lap_time /
                       (self.reference_lap_time + mean_lap_time)) if completed else 0.0
         speed_bonus = self.speed_bonus_weight * self._speed_reward_distance / self.target_distance
+        overlap = self.overlap_penalty_weight * self._overlap_distance / self.target_distance
         return {
-            "fitness": progress / self.target_distance + 2 * int(completed) + time_bonus + speed_bonus,
+            **({"overlap_penalty": overlap} if self.overlap_penalty_weight else {}),
+            "fitness": progress / self.target_distance + 2 * int(completed) + time_bonus + speed_bonus - overlap,
             "speed_bonus": speed_bonus,
             "time_bonus": time_bonus,
             "min_speed_after_first_lap_m_s": self.min_speed_after_lap,
@@ -218,6 +231,7 @@ class Environment:
             error = self.state.heading - path.heading
             path_velocity = vx * math.cos(error) - vy * math.sin(error)
             new_progress = self.progress.maximum_progress - previous_progress
+            self._overlap_distance += new_progress * action.throttle * action.brake
             self._speed_reward_distance += new_progress * max(0.0, min(path_velocity / self.reference_speed, 1.0))
             laps_completed = self.progress.gates_passed // len(self.track.checkpoints)
             if laps_completed > len(self.lap_times):

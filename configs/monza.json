@@ -13,7 +13,7 @@
     "max_braking_m_s2": 8.0,
     "max_speed_m_s": 80.0,
     "initial_speed_m_s": 0.0,
-    "model": "dynamic",
+    "model": "dynamic_slip",
     "yaw_inertia_kg_m2": 1900.0,
     "front_cornering_stiffness_n_rad": 55000.0,
     "rear_cornering_stiffness_n_rad": 60000.0,
@@ -24,7 +24,13 @@
     "air_density_kg_m3": 1.225,
     "drag_area_m2": 1.1,
     "downforce_area_m2": 3.0,
-    "front_downforce_fraction": 0.45
+    "front_downforce_fraction": 0.45,
+    "cg_height_m": 0.3,
+    "wheel_radius_m": 0.33,
+    "axle_wheel_inertia_kg_m2": 4.0,
+    "longitudinal_stiffness_n": 60000.0,
+    "front_drive_fraction": 0.0,
+    "front_brake_fraction": 0.6
   },
   "simulation": {
     "physics_dt_s": 0.01,
@@ -42,7 +48,7 @@
     "boundary_contact_allowed": true
   },
   "observations": {
-    "longitudinal_speed_scale_m_s": 30.0,
+    "longitudinal_speed_scale_m_s": 80.0,
     "lateral_speed_scale_m_s": 10.0,
     "yaw_rate_scale_rad_s": 4.0,
     "lateral_offset_scale_m": 6.0,
@@ -72,10 +78,11 @@
     "render_speed": 4.0
   },
   "fitness": {
-    "time_bonus_weight": 1.0,
-    "reference_lap_time_s": 45.0,
-    "speed_bonus_weight": 0.5,
-    "reference_speed_m_s": 30.0
+    "time_bonus_weight": 2.0,
+    "reference_lap_time_s": 150.0,
+    "speed_bonus_weight": 0.25,
+    "reference_speed_m_s": 40.0,
+    "overlap_penalty_weight": 0.05
   },
   "replay": {
     "speed_color_max_m_s": 30.0

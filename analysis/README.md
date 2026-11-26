@@ -84,6 +84,8 @@ All paths in this table are relative to one training folder.
 | --- | --- | --- |
 | `config.json` | Seed, car parameters/model, embedded track points, simulation timing, observation scales, fitness weights, training limits and replay settings | Check exactly which task the population faced and reconstruct the environment |
 | `neat.cfg` | Population size, initial network, activation, species, reproduction and mutation settings | Explain how evolution was configured and reload the network |
+| `provenance.json` | Recording version, Git revision/dirty flag, runtime source hashes and basic hardware | Identify code and execution context; absent in older runs |
+| `status.json` | Current lifecycle phase, terminal stop reason or error | Distinguish running, finalising, complete and failed runs |
 | `versions.json` | Python, neat-python, NumPy, Shapely, Matplotlib and pygame-ce versions | Identify software differences between experiments |
 | `evaluations.json` | One result per finished genome evaluation, including an episode that terminated unsuccessfully | Study individuals, completion, fitness components, complexity and genetic similarity |
 | `generation_metrics.json` | One summary per generation with at least one finished evaluation, including a partial generation | Follow the population over time and retain the best topology |
@@ -124,7 +126,7 @@ Find these in `outputs/<run>/evaluations.json` and the report's `<run>/evaluatio
 | `maximum_validated_progress` | Furthest credited distance along ordered gates, in metres | Measure partial performance without rewarding repeated sections |
 | `gates_passed` | Number of ordered forward gate crossings | Check progress validation |
 
-With the current settings, fitness is `progress_fraction + 2*completed + time_bonus + speed_bonus`. The completion bonus is implicit; it is not a separate recorded column. The full formulas and weights are in the main README and saved `config.json`. Fitness from different objectives is not directly comparable.
+With the current settings, fitness is `progress_fraction + 2*completed + time_bonus + speed_bonus - overlap_penalty` (the penalty is zero when disabled). The completion bonus is implicit; it is not a separate recorded column. The full formulas and weights are in the main README and saved `config.json`. Fitness from different objectives is not directly comparable.
 
 ### Time and speed
 
@@ -196,7 +198,7 @@ Species success rate is not stored separately. Derive it as `success_count / eva
 
 ## Champion, baseline and trajectory measurements
 
-`summary.json` records `stop_reason`, `training_wall_seconds`, `evaluated_genomes`, `completed_generations` and `seed`. Stop reasons can include `generation_limit`, `wall_clock_budget` or `fitness_threshold`, although threshold stopping is disabled in the current NEAT settings. Training wall time includes work inside the training loop, including recording overhead, but excludes final baseline evaluation, plotting and reload verification.
+`summary.json` records `stop_reason`, `training_wall_seconds`, `evaluated_genomes`, `completed_generations` and `seed`. Stop reasons can include `generation_limit`, `wall_clock_budget`, `evaluation_limit`, `manual_stop` or `fitness_threshold`, although threshold stopping is disabled in the current NEAT settings. Training wall time includes work inside the training loop, including recording overhead, but excludes final baseline evaluation, plotting and reload verification.
 
 When a champion exists, `summary.champion` contains the episode metrics above plus `genome_id`, `hidden_nodes`, `enabled_connections` and `reload_verified`. The last field confirms that reloading reproduced its metrics. `summary.baseline` contains the conservative driver's episode metrics. `summary.initial_population` copies the first recorded generation summary for a quick reference. There is no baseline summary if no champion was available for finalisation.
 
@@ -280,3 +282,31 @@ This loads the trusted saved genome and its own NEAT configuration. It preserves
 Space pauses and Escape stops. The final frame stays visible until the window is closed. Without `--live`, the same episode runs without a display. Closing early records `user_stopped: true`; this is an interrupted test, not an environment termination or completed lap.
 
 After the window closes, the result is saved in a new `outputs/transfer-.../champion_episode.json`, including source run, genome ID, embedded target configuration, metrics and trajectory. It can be viewed again with `python replay.py outputs/<transfer-folder>`. Transfer folders are episode records, not training populations, so `study.py` does not treat them as training runs.
+
+## Wheel-slip model and speed reward update (13 November 2026)
+
+New root-config training uses `dynamic_slip`. Saved older runs retain their original model, input scales and objective. The force model and parameter assumptions are explained in [PHYSICS_UPGRADE.md](../docs/PHYSICS_UPGRADE.md).
+
+New-model trajectories also contain `front_wheel_speed_rad_s`, `rear_wheel_speed_rad_s` (axle wheel angular velocities in rad/s) and `longitudinal_accel_m_s2` (body-axis force acceleration used for the next substep's quasi-static front/rear load transfer). These are internal state recordings, not extra neural-network inputs. Wheel radius is saved in the vehicle settings. Initial rolling wheel speed is vehicle speed divided by radius; wheelspin/locking changes that relationship while driving.
+
+When enabled, `overlap_penalty` is recorded in episode metrics and individual evaluation rows and copied into the analysis CSV. It is the positive amount subtracted from fitness for simultaneous throttle and braking, weighted by newly credited progress. It is bounded by its configured weight, defaults to zero in older configs, and does not penalise braking on its own. It is not presently a separate analysis plot.
+
+Current defaults are time weight 2, time reference 150 s, speed weight 0.25, speed reference 40 m/s and overlap penalty weight 0.05. Longitudinal speed normalisation is 80 m/s for new training. Use saved configuration values when analysing old runs. Fitness from these new settings must not be pooled with the previous objective, and changes in learning cannot be attributed to physics alone when reward settings also changed.
+
+The earlier descriptions of force histories not being recorded still apply: wheel rates/force acceleration are sampled with the trajectory, while tyre forces, slip ratios and per-substep axle loads are not continuously logged. They can be inspected through `vehicle.tyre_forces` at a supplied state, with the selected model's approximation.
+
+## Close replay view
+
+Use `python replay.py outputs/<run-folder>` for the default smooth follow camera and corner minimap. `--camera-span 100` brings the car closer (the number is visible width in metres); `--view overview` opens the full circuit instead. F switches view, +/- or the mouse wheel zooms the follow view, Space pauses, arrows seek, R restarts and Escape closes. Live transfer uses the same follow camera, view switch and zoom controls, but does not support replay seeking.
+
+Follow-camera smoothing changes only the view. The car still follows the recorded samples; oscillations in its driven line are not filtered away. The minimap's dot and direction marker use the sampled car pose, independent of zoom. The short follow trail shows the last eight simulated seconds. Overview and static PNG exports retain the full available trail.
+
+Follow replay also includes a generic Formula-style car and a numeric speed display. These do not change the collision shape or simulation data. Static/overview plots retain the simple car marker. Rendering does not consume the evolution random generator.
+
+The close view has continuous red/white kerbs and world-anchored road texture. Its camera uses recorded speed changes to ease slightly out under acceleration and in under braking, bounded to -6% / +7.5% of the base span. V or `--plain-camera` disables that adjustment and the kerb-only blur for a fixed-zoom comparison. Blur stops when paused or finished. The car, road outline, minimap and HUD remain sharp. The decorative kerbs do not extend the legal road boundary. See [rendering notes](../docs/REPLAY_RENDERING.md) for the design and sources. No recorded data or evolution randomness is changed.
+
+## Recording reliability
+
+New training runs replace JSON files atomically. If serialising a document fails, its previous complete version is retained. This protects each file separately, not all files as a single transaction. Per-generation records can lag after a forced kill. One Ctrl+C during evolution finalises completed evaluations and the best champion; a second interrupt can stop finalisation. Use `status.json` alongside `summary.json` to check the run ended normally.
+
+When `provenance.json` includes `source_sha256`, analysis adds it to the comparison-group fingerprint. Runs with different recorded code hashes are separated, even with identical settings. Older runs remain readable but cannot establish matching source code. The existing `provenance_complete` CSV flag only indicates that config, NEAT settings and dependency versions exist; it does not certify code identity or scientific validity.

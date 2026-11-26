@@ -2,13 +2,14 @@
 
 from datetime import datetime, timezone
 import unittest
+import random
 from unittest.mock import patch
 
 import neat
 
 from environment import ROOT, load_config
 from train import BudgetExpired, GenomeEvaluator, load_neat_config, run_name
-from population_stats import summarise
+from population_stats import summarise, diversity
 
 
 class PopulationStatsTests(unittest.TestCase):
@@ -46,11 +47,35 @@ class PopulationStatsTests(unittest.TestCase):
         self.assertEqual(evaluator.generations[0]['population_size'], 3)
         self.assertIsNone(genomes[1][1].fitness)
 
+    def test_diversity_known_distances_and_random_state(self):
+        cfg = load_neat_config(ROOT / 'neat.cfg')
+        genomes = list(neat.Population(cfg).population.items())[:3]
+        rng = random.getstate()
+        expected = [a.distance(b, cfg.genome_config)
+                    for i, (_, a) in enumerate(genomes) for _, b in genomes[i+1:]]
+        result = diversity(genomes, cfg)
+        self.assertEqual(random.getstate(), rng)
+        self.assertEqual(result['pairwise_distance_count'], 3)
+        self.assertAlmostEqual(result['pairwise_distance_mean'], sum(expected)/3)
+        self.assertEqual(result['pairwise_distance_max'], max(expected))
+        self.assertIsNone(diversity(genomes[:1], cfg)['pairwise_distance_mean'])
+        rows = []
+        for key, genome in genomes:
+            genome.fitness = 0
+            rows.append({'genome_id': key, 'fitness': 0, 'completed': False})
+        population = neat.Population(cfg)
+        population.species.speciate(cfg, dict(genomes), 0)
+        summarise(0, genomes, rows, cfg, population.species)
+        for (_, genome), row in zip(genomes, rows):
+            rep = population.species.species[row['species_id']].representative
+            self.assertEqual(row['species_representative_id'], rep.key)
+            self.assertEqual(row['distance_to_species_representative'], genome.distance(rep, cfg.genome_config))
+
     def test_readable_names_are_safe_and_seed_specific(self):
         config = load_config()
         stamp = datetime(2026, 11, 10, 14, 32, 5, tzinfo=timezone.utc)
         name = run_name(config, '../Grip study!', stamp)
-        self.assertTrue(name.startswith('grip-study-technical-dynamic-s42-'))
+        self.assertTrue(name.startswith('grip-study-technical-'+config['vehicle']['model'].replace('_','-')+'-s42-'))
         self.assertNotIn('/', name)
         config['seed'] = 7
         self.assertIn('-s7-', run_name(config, now=stamp))

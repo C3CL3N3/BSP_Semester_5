@@ -6,6 +6,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from importlib.metadata import version
 import json
+import hashlib
 import math
 import os
 from pathlib import Path
@@ -14,12 +15,18 @@ import platform
 import random
 import re
 import time
+import subprocess
+import tempfile
 
 import neat
 
 from environment import Environment, ROOT, load_config
-from vehicle import Action
+from physics import Action
 from population_stats import summarise
+
+
+class EvaluationLimitReached(Exception):
+    """The requested number of complete genome evaluations has been reached."""
 
 
 class BudgetExpired(Exception):
@@ -62,8 +69,9 @@ def run_genome(genome, neat_config, config, *, record=False, deadline=None):
 
 
 class GenomeEvaluator:
-    def __init__(self, config, deadline=None, output_dir=None):
+    def __init__(self, config, deadline=None, output_dir=None, max_evaluations=None):
         self.config = deepcopy(config)
+        self.max_evaluations = max_evaluations
         self.deadline = deadline
         self.champion = None
         self.champion_metrics = None
@@ -121,6 +129,8 @@ class GenomeEvaluator:
         generation_champion = None
         try:
             for genome_id, genome in genomes:
+                if self.max_evaluations is not None and len(self.evaluations) >= self.max_evaluations:
+                    raise EvaluationLimitReached
                 result = run_genome(genome, neat_config, self.config, deadline=self.deadline,
                                     record=self.render_every == "auto" and self.output_dir is not None)
                 metrics = result["metrics"]
@@ -138,7 +148,7 @@ class GenomeEvaluator:
                             self.render_generation(self.champion, neat_config, generation, recorded_episode=result)
                         finally:
                             random.setstate(rng)
-        except BudgetExpired:
+        except BaseException:
             interrupted = True
             raise
         finally:
@@ -164,9 +174,45 @@ class GenomeEvaluator:
 
 
 def _json(path, value):
-    with Path(path).open("w", encoding="utf-8") as handle:
-        json.dump(value, handle, indent=2, allow_nan=False)
-        handle.write("\n")
+    """Replace one complete JSON document; a failed write keeps the old file."""
+    path = Path(path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=f".{path.name}.", suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+            json.dump(value, handle, indent=2, allow_nan=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def provenance():
+    """Record runtime source identity without including local data or secrets."""
+    paths = sorted([*ROOT.glob("*.py"), *ROOT.glob("experiments/**/*.py"), *(ROOT / "physics").glob("*.py"),
+                    *(ROOT / "analysis").glob("*.py"),
+                    *(ROOT / "tools").glob("*.py")])
+    hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+              for path in paths}
+    def git(*args):
+        try:
+            return subprocess.check_output(["git", "-C", str(ROOT), *args],
+                                           stderr=subprocess.DEVNULL, text=True).strip()
+        except (OSError, subprocess.CalledProcessError):
+            return None
+    status = git("status", "--porcelain")
+    return {"recording_format_version": 1, "created_utc": datetime.now(timezone.utc).isoformat(),
+            "git_commit": git("rev-parse", "HEAD"),
+            "git_dirty": bool(status) if status is not None else None,
+            "source_sha256": hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest(),
+            "source_files_sha256": hashes,
+            "hardware": {"system": platform.system(), "release": platform.release(),
+                         "machine": platform.machine(), "processor": platform.processor(),
+                         "logical_cpus": os.cpu_count()}}
 
 
 def reload_champion(run_dir):
@@ -222,7 +268,21 @@ def _plot(rows, output, species_rows=()):
     plt.close(fig)
 
 
-def train(config, neat_path, output_dir, *, generations=None, budget_s=None):
+def train(config, neat_path, output_dir, *, generations=None, budget_s=None, max_evaluations=None):
+    """Save failure status without overwriting an existing run's artifacts."""
+    existed = Path(output_dir).exists()
+    try:
+        return _train(config, neat_path, output_dir, generations=generations,
+                      budget_s=budget_s, max_evaluations=max_evaluations)
+    except BaseException as exc:
+        status = Path(output_dir) / "status.json"
+        if not existed and status.exists():
+            _json(status, {"phase": "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed",
+                           "error_type": type(exc).__name__, "error": str(exc)})
+        raise
+
+
+def _train(config, neat_path, output_dir, *, generations=None, budget_s=None, max_evaluations=None):
     """Train within a wall-clock budget; save only fully evaluated champions.
 
     Budget covers population creation/evolution/evaluation, checked at every
@@ -236,6 +296,9 @@ def train(config, neat_path, output_dir, *, generations=None, budget_s=None):
         raise ValueError("generations must be a positive integer.")
     if isinstance(budget_s, bool) or not math.isfinite(budget_s) or budget_s <= 0:
         raise ValueError("budget_s must be finite and positive.")
+    max_evaluations = config["training"].get("max_evaluations") if max_evaluations is None else max_evaluations
+    if max_evaluations is not None and (type(max_evaluations) is not int or max_evaluations < 1):
+        raise ValueError("max_evaluations must be a positive integer or null.")
     # Validate environment and seed before creating output artifacts.
     validation_env = Environment(config)
     validation_env.reset()
@@ -247,13 +310,19 @@ def train(config, neat_path, output_dir, *, generations=None, budget_s=None):
     output_dir.mkdir(parents=True, exist_ok=False)
     print(f"Training output folder: {output_dir.resolve()}", flush=True)
     config["training"].update(generations=generations, wall_clock_budget_s=budget_s)
+    if max_evaluations is not None:
+        config["training"]["max_evaluations"] = max_evaluations
+    _json(output_dir / "status.json", {"phase": "initialising", "pid": os.getpid()})
+    _json(output_dir / "provenance.json", provenance())
     _json(output_dir / "config.json", config)
     (output_dir / "neat.cfg").write_text(neat_text)
     _json(output_dir / "versions.json", {"python": platform.python_version(),
           **{name: version(name) for name in ("neat-python", "numpy", "shapely", "matplotlib", "pygame-ce")}})
     previous_rng = random.getstate()
     start = time.monotonic()
-    evaluator = GenomeEvaluator(config, deadline=start + budget_s, output_dir=output_dir)
+    evaluator = GenomeEvaluator(config, deadline=start + budget_s, output_dir=output_dir,
+                                max_evaluations=max_evaluations)
+    _json(output_dir / "status.json", {"phase": "training", "pid": os.getpid()})
     stop_reason = "generation_limit"
     try:
         random.seed(config["seed"])
@@ -265,9 +334,15 @@ def train(config, neat_path, output_dir, *, generations=None, budget_s=None):
                 stop_reason = "fitness_threshold"
         except BudgetExpired:
             stop_reason = "wall_clock_budget"
+        except EvaluationLimitReached:
+            stop_reason = "evaluation_limit"
+        except KeyboardInterrupt:
+            stop_reason = "manual_stop"
+            print("Training stopped; saving completed evaluations and best champion.", flush=True)
     finally:
         random.setstate(previous_rng)
     training_seconds = time.monotonic() - start
+    _json(output_dir / "status.json", {"phase": "finalising", "stop_reason": stop_reason})
     _json(output_dir / "generation_metrics.json", evaluator.generations)
     _json(output_dir / "evaluations.json", evaluator.evaluations)
     _json(output_dir / "species_history.json", evaluator.species_history)
@@ -296,6 +371,7 @@ def train(config, neat_path, output_dir, *, generations=None, budget_s=None):
     if evaluator.generations:
         _plot(evaluator.generations, output_dir / "population.png", evaluator.species_history)
     _json(output_dir / "summary.json", summary)
+    _json(output_dir / "status.json", {"phase": "complete", "stop_reason": stop_reason})
     return summary
 
 
@@ -316,6 +392,7 @@ def main():
     parser.add_argument("--neat-config", type=Path, default=ROOT / "neat.cfg")
     parser.add_argument("--generations", type=int)
     parser.add_argument("--budget-seconds", type=float)
+    parser.add_argument("--max-evaluations", type=int, help="Stop after N finished genome evaluations; other limits still apply")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--render-every", type=lambda value: value if value == "auto" else int(value),
                         help="'auto' saves each new all-time champion; N renders every N generations; 0 disables")
@@ -339,7 +416,8 @@ def main():
     if args.save_baseline_trajectory:
         config["training"]["save_baseline_trajectory"] = True
     output = args.output or ROOT / config["training"]["output_dir"] / run_name(config, args.name)
-    summary = train(config, args.neat_config, output, generations=args.generations, budget_s=args.budget_seconds)
+    summary = train(config, args.neat_config, output, generations=args.generations, budget_s=args.budget_seconds,
+                    max_evaluations=args.max_evaluations)
     print(json.dumps(summary, indent=2))
     print(f"Saved run: {output.resolve()}")
     return 0 if summary["champion"] is not None else 1
