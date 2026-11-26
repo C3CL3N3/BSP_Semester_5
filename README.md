@@ -4,8 +4,6 @@ I use this prototype to study whether NEAT can evolve a driver on a simulated tr
 
 I started with an oval and a kinematic bicycle model. This Mac version uses a longer technical track, wheel-slip tyre forces, longitudinal load transfer and aerodynamic loads. Genome evaluation remains serial. The model is still a simplified experiment with demonstration parameters.
 
-[Change notes](docs/CHANGES_SINCE_BASIC.md) explains the update in more detail, including the old and new fitness formulas and the reasons for adding a speed reward.
-
 ## Setup and first run
 
 Use Python 3.11 or newer. Create a fresh environment on each machine:
@@ -70,7 +68,7 @@ The parent pool belongs to each species, not a single global ranking. Mutation c
 
 ## Physics and tracks
 
-The active `dynamic_slip` bicycle model integrates body velocity, yaw rate and axle wheel rotation. It adds front/rear longitudinal load transfer and longitudinal slip. See [physics and speed update](docs/PHYSICS_UPGRADE.md) for equations, assumptions, settings and checks.
+The active `dynamic_slip` bicycle model integrates body velocity, yaw rate and axle wheel rotation. It adds front/rear longitudinal load transfer and longitudinal slip. The implementation is in `physics/vehicle.py` and `physics/slip_dynamics.py`; parameters remain demonstration assumptions.
 
 The previous `dynamic` model remains available and uses the following lateral-priority axle equations:
 
@@ -130,7 +128,7 @@ Episodes stop on completion, leaving the road, invalid actions/states/progress, 
 
 ## Saving and replay
 
-This Mac version evaluates genomes serially in the main process. There is no worker-count setting, worker benchmark or GPU evaluation.
+Each training run evaluates genomes serially. `manage_runs.py` can run up to three independent training processes concurrently. GPU evaluation is not implemented.
 
 `training.render_every_generations` accepts `"auto"`, a positive interval, or 0. Auto saves every strict improvement in all-time fitness, including multiple improvements in a generation. Numeric intervals save the best driver in that generation. PNG is the default; `window` also plays the recording.
 
@@ -166,6 +164,7 @@ Trajectory colour runs from light yellow for slow segments to dark blue for fast
 | `environment.py` | Episode loop, observations, scoring and termination |
 | `baseline.py` | Conservative rule-based driver using the same inputs |
 | `train.py` | Serial NEAT evaluation, naming, saving and champion reload |
+| `manage_runs.py` | Frozen circuit/seed queue, up to three concurrent runs and per-job logs |
 | `population_stats.py` | Evaluated-population and species summaries |
 | `replay.py`, `replay_effects.py` | Recorded playback, follow-camera drawing and PNG export |
 | `transfer.py` | Evaluate a saved champion on another track, with an optional live view |
@@ -192,7 +191,7 @@ Use a new output path for each report. The analysis guide explains the figures, 
 ```text
 prototype/
 ├── README.md
-├── TODO.md
+├── EXPERIMENT_PROTOCOL.md
 ├── requirements.txt
 ├── config.json             # active simulation and training settings
 ├── neat.cfg                # NEAT settings
@@ -201,16 +200,16 @@ prototype/
 ├── environment.py
 ├── baseline.py
 ├── train.py
+├── manage_runs.py
 ├── population_stats.py
 ├── replay.py
 ├── replay_effects.py
 ├── transfer.py
 ├── tools/                  # optional track importer
 ├── configs/                # alternative oval and Monza settings
-├── tracks/                 # technical, Monza and Budapest geometry
+├── tracks/                 # technical, Monza, Spielberg and Budapest geometry
 ├── analysis/               # study script and recording reference
-├── tests/
-└── docs/                   # change notes, physics, rendering and validation
+└── tests/
 ```
 
 Training creates `outputs/`; analysis creates `analysis/reports/`. Both are ignored by Git, along with archives, environments and machine-specific files. Saved champions are therefore not included in a fresh clone. Run training first or obtain a trusted recording separately before trying replay or transfer.
@@ -231,7 +230,7 @@ The close view draws a generic Formula-style car with open wheels, front/rear wi
 
 Continuous red/white kerbs now follow both track edges, with slab joints, bevels and a subtle speed-dependent blur. The follow camera eases slightly outward under acceleration and inward under braking, using the recorded speed change. The adjustment is bounded to -6% / +7.5% of the base camera span. V toggles the camera response and kerb blur; `--plain-camera` starts with both off. Kerbs and asphalt texture stay visible. The car, minimap, HUD and road outline stay sharp.
 
-See [replay rendering notes](docs/REPLAY_RENDERING.md) for controls, game-camera references and the distinction between decorative kerbs and the simulator's road limits. The replay does not change physical motion or timing.
+The replay does not change physical motion or timing. Decorative kerbs do not extend the simulator's legal road limits.
 
 ## Repeatable experiments
 
@@ -247,4 +246,16 @@ Training stops at the first limit: generations, finished evaluations or wall tim
 
 Each run saves `provenance.json` with the Git revision, dirty flag, runtime source hashes, recording version and basic hardware information. `status.json` distinguishes training, finalising, completion and failure. A single Ctrl+C during evolution stops training and saves completed evaluations and the best available champion. Final reload, baseline evaluation and plotting can take additional time. A second interrupt or a forced process kill can prevent finalisation. JSON documents are replaced atomically; separate files are not one transaction, and an abrupt kill can lose work since the last generation save.
 
-This is ready for controlled pilot experiments, not a validated vehicle simulator. Tyre parameters remain illustrative, transfer can fail, and analysis defaults can select a partial generation. Choose a complete generation explicitly for population comparisons. Research still needs repeated seeds, held-out circuits and uncertainty estimates; see `TODO.md`.
+This is ready for controlled pilot experiments, not a validated vehicle simulator. Tyre parameters remain illustrative, transfer can fail, and analysis defaults can select a partial generation. Choose a complete generation explicitly for population comparisons. Research still needs repeated seeds, carefully separated training/test conditions and uncertainty estimates; see `EXPERIMENT_PROTOCOL.md`.
+
+## Tracked source and local files
+
+The repository keeps simulator code, physics, the run manager, tests, reusable analysis/import tools, configs, track assets with their attribution, dependencies and the experiment protocol. `outputs/`, `analysis/reports/`, `docs/`, private benchmark/experiment helpers, archives, packages, environments, checkpoints and caches remain local and are ignored. Ignoring these files does not delete them. The old private helpers are not required for the core training queue.
+
+Prepare the queue without starting training:
+
+```sh
+python manage_runs.py --plan
+```
+
+The command prints the queue and the exact `--start` command. Settings and runtime code are frozen inside the generated batch. Failed or interrupted jobs require inspection; restarting the queue is not a full-population training resume. Run `python manage_runs.py --help` for circuit, seed and resource options.
