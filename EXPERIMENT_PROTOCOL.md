@@ -1,6 +1,6 @@
 # Experiment protocol: NEAT driving and transfer between circuits
 
-Revised 24 November 2026
+Revised 26 November 2026
 
 I want to use the recordings to explain what happens during evolution, then check whether a driver can handle another circuit. I am planning for at least one week of machine availability, with time afterwards to analyse the runs.
 
@@ -14,7 +14,7 @@ I will focus on three questions:
 2. Can a champion trained on one circuit complete another circuit without further training?
 3. Does allowing topology to evolve improve learning compared with evolving weights and biases on the same fixed initial network?
 
-The emphasis is on the evolutionary process: how the population, species and selected controller structures change, as well as whether a champion completes the task. I will replace the planned compatibility-threshold comparison with a fixed-topology comparison. Threshold 3.0 stays fixed in every main-study condition.
+The emphasis is on the evolutionary process: how the population, species and selected controller structures change, as well as whether a champion completes the task. I will replace the planned compatibility-threshold comparison with a fixed-topology comparison. Threshold 2.0 stays fixed in every main-study condition. This was chosen before main training; development runs showed additional species, without establishing a universally better threshold.
 
 ## 2. Circuits
 
@@ -44,7 +44,7 @@ I will train a fresh population separately on each circuit, using the same five 
 | Finished genome evaluations per run | 17,500 |
 | Generation ceiling | 350 |
 | Wall-clock safety limit | 259,200 s per run, or 72 hours |
-| Compatibility threshold | 3.0 |
+| Compatibility threshold | 2.0 |
 | Target per episode | Three laps |
 | Episode time limit | Length-based allowance: Monza 2940 s, Spielberg 1740 s, Budapest 2040 s |
 | Initial population | Fresh random genomes, not an existing champion |
@@ -53,11 +53,11 @@ I will train a fresh population separately on each circuit, using the same five 
 
 At the maximum planned budget I will stop each run after 350 evaluated generations, corresponding to 17,500 finished evaluations at population 50. For that maximum, the initial population counts as the first generation; the generation tables therefore run from 0 to 349, and snapshot folders end at generation 0350. Both limits describe the same training budget. This extends training beyond the improvement observed at generation 328 in an earlier development run, without claiming that generation 350 guarantees convergence.
 
-I will rotate circuit order across seed blocks: Monza/Spielberg/Budapest for seed 42, Spielberg/Budapest/Monza for seed 43, Budapest/Monza/Spielberg for seed 44, then repeat the first two orders for seeds 45 and 46. For each seed I will run the three circuit conditions simultaneously as separate processes on the MacBook. Each process evaluates its own genomes serially, with no shared population or evolution random state. The next seed wave starts after the current wave finishes. Numerical library thread pools will be limited to one thread per process. I will save the job list before starting.
+I will queue full-NEAT runs circuit first, then seed: Spielberg seeds 42–46, Monza seeds 42–46, then Budapest seeds 42–46. The five fixed-topology Spielberg runs follow. The manager starts the first three jobs and starts the next queued job as soon as any process finishes. There is no seed-wave or circuit-completion barrier, so the end of one circuit can overlap the start of the next. Each process evaluates genomes serially and uses one numerical-library thread. Source files, configs, job order and matched initial-population hashes are frozen before launch.
 
 At the maximum planned budget, the main runs require **262,500 evaluations**. Each run stops at its agreed common evaluation quota, matching generation ceiling or 72 hours of training, whichever comes first. Reload, baseline evaluation, saving and plots happen afterwards and add to elapsed time. If a time-capped run falls short, I will report its actual evaluation count rather than treat it as a full-budget result.
 
-The 15 main jobs form five waves of three processes. If every run takes its full 72-hour budget, main training can take up to **360 hours, or 15 days**, before finalisation overhead. The five fixed-topology comparison jobs add two waves, with up to **144 hours, or six days**. The complete batch therefore has a scheduling ceiling of **504 hours, or 21 days**, plus finalisation, transfer and interruptions. Summed over all 20 runs, the training allowances total 1440 process-hours. Parallel execution changes the calendar schedule, not the per-run learning budget.
+The 15 main jobs are scheduled into three continuously filled slots. For a conservative maximum, five batches of three jobs bound the main queue. If every run takes its full 72-hour budget, main training can take up to **360 hours, or 15 days**, before finalisation overhead. The five fixed-topology comparison jobs need up to two additional batches, with up to **144 hours, or six days**. The complete batch therefore has a scheduling ceiling of **504 hours, or 21 days**, plus finalisation, transfer and interruptions. Summed over all 20 runs, the training allowances total 1440 process-hours. Parallel execution changes the calendar schedule, not the per-run learning budget.
 
 I will reserve at least a week initially and allow the study to extend if needed. These are maximum allocations, not predictions of actual runtime. The completed short pilot can inform an estimate, but early populations often fail quickly and therefore overestimate the throughput of later successful populations. The pilot also ran without three competing training processes. I will record actual runtimes and will not assume a threefold speedup.
 
@@ -241,8 +241,8 @@ All pilot outputs are labelled development data and stay outside the main result
 
 The simulator, per-evaluation recording, evaluation-count limit, provenance and individual transfer tool exist. Before launch I still need to:
 
-- Freeze the revised episode limits, chosen common quota, track copies and main-study manifest.
-- Replace the threshold variant with a fixed-topology config, verify identical seed-matched starting populations and check topology invariants throughout evolution.
+- Confirm the final common quota and the frozen manifest prepared by `manage_runs.py`; track geometry and episode limits are already embedded in its per-run configs.
+- Use the implemented fixed-topology config and per-generation invariant checks; numerical initial populations are verified identical for each seed during preparation.
 - Measure representative throughput under three-process concurrency and record the resulting budget decision.
 - Add the planned population, species, nearest-neighbour and effective-network analyses, including topology diagrams and final-champion comparisons.
 - Prepare curvature summaries, frozen-agent transfer aggregation and seed summaries.
@@ -276,3 +276,14 @@ I will archive the source revision, track assets and tested dependency environme
 | HPC | Independent run-per-job design, environment/provenance records and scheduler finalisation allowance | Confirm access, documentation and allocation; HPC is an option, not a requirement |
 
 The design covers these points. That does not mean all analyses and execution checks are already implemented or that feasibility has been demonstrated. The older prepared batch remains blocked until revised files match this protocol.
+
+
+26 November 2026: confirmed three laps and threshold 2.0, and added `manage_runs.py`. The queue is circuit-first and work-conserving with at most three active training processes. Defaults remain five seeds, population 50, maximum 350 generations and 72 training hours per run. Preparing a queue does not launch it. The manager supports restarting a queue of verified finished/pending jobs, not resuming an interrupted NEAT population. No main batch was started during implementation.
+
+To prepare on the training machine:
+
+```sh
+.venv/bin/python manage_runs.py --plan
+```
+
+Inspect the printed queue and manifest, then use the printed `--start` command. `--full-only` omits the fixed-topology comparison. A failed or interrupted job stops the manager for inspection; completed and capped results are retained. The older prepared batch remains superseded.
