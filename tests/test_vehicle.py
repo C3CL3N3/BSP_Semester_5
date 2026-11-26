@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 import unittest
 
-from vehicle import (Action, VehicleConfig, VehicleState, advance,
+from physics import (Action, VehicleConfig, VehicleState, advance,
                      body_velocities, footprint_corners)
 
 

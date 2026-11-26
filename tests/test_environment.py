@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from environment import Environment, ROOT, load_config as _load_config
-from vehicle import Action, VehicleState, advance, body_velocities
+from physics import Action, VehicleState, advance, body_velocities
 
 
 def load_config():

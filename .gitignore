@@ -19,12 +19,27 @@ coverage.xml
 .cache/
 .ipynb_checkpoints/
 
-# Generated experiments and reports (keep source settings and track assets)
+# Generated outputs and local reports (keep source settings and track assets)
 /outputs/
 /analysis/reports/
 /results/
 /reports/
 /.archive/
+/docs/
+
+# Private development helpers; core run management remains tracked
+/benchmark.py
+/experiments/
+
+# Stray training artifacts, checkpoints and profiling outputs
+*.pkl
+*.pickle
+*.prof
+*.pstats
+*.tmp
+neat-checkpoint-*
+/nohup.out
+/installed-requirements.txt
 *.zip
 *.log
 

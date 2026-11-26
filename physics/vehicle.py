@@ -53,15 +53,25 @@ class VehicleConfig:
     downforce_area_m2: float = 0.0
     front_downforce_fraction: float = 0.45
 
+    # Used only by dynamic_slip; legacy models retain their equations.
+    cg_height_m: float = 0.3
+    wheel_radius_m: float = 0.33
+    axle_wheel_inertia_kg_m2: float = 4.0
+    longitudinal_stiffness_n: float = 60000.0
+    front_drive_fraction: float = 0.0
+    front_brake_fraction: float = 0.6
+
     def __post_init__(self):
-        if self.model not in ("kinematic", "dynamic"):
-            raise ValueError("model must be kinematic or dynamic.")
+        if self.model not in ("kinematic", "dynamic", "dynamic_slip"):
+            raise ValueError("model must be kinematic, dynamic or dynamic_slip.")
         for name, value in asdict(self).items():
             if name == "model":
                 continue
             _finite(name, value)
-            if value < 0 or (name not in ("initial_speed_m_s", "drag_area_m2", "downforce_area_m2", "front_downforce_fraction") and value == 0):
+            if value < 0 or (name not in ("initial_speed_m_s", "drag_area_m2", "downforce_area_m2", "front_downforce_fraction", "cg_height_m", "front_drive_fraction", "front_brake_fraction") and value == 0):
                 raise ValueError(f"{name} must be positive (initial speed may be zero).")
+        if self.front_drive_fraction > 1 or self.front_brake_fraction > 1:
+            raise ValueError("Axle drive/brake fractions must be in [0, 1].")
         if self.front_downforce_fraction > 1:
             raise ValueError("front_downforce_fraction must lie in [0, 1].")
         if not math.isclose(self.lf_m + self.lr_m, self.wheelbase_m, abs_tol=1e-9):
@@ -99,8 +109,8 @@ class Action:
 class VehicleState:
     """CG pose, total speed and dynamic body lateral speed/yaw rate (SI).
 
-    The legacy model derives velocities geometrically and ignores the last
-    two fields. The dynamic model integrates them as independent states.
+    Legacy kinematics derives velocities geometrically. Dynamic models integrate
+    lateral velocity/yaw; dynamic_slip also integrates axle wheel rotation.
     """
 
     x: float = 0.0
@@ -110,11 +120,16 @@ class VehicleState:
     steering_angle: float = 0.0
     lateral_speed: float = 0.0
     yaw_rate: float = 0.0
+    front_wheel_speed_rad_s: float = 0.0
+    rear_wheel_speed_rad_s: float = 0.0
+    longitudinal_accel_m_s2: float = 0.0
 
 
 def _validate_state(state: VehicleState, config: VehicleConfig) -> None:
     for field in fields(state):
         _finite(field.name, getattr(state, field.name))
+    if state.front_wheel_speed_rad_s < 0 or state.rear_wheel_speed_rad_s < 0:
+        raise ValueError("Wheel angular speeds must be nonnegative.")
     if not 0 <= state.speed <= config.max_speed_m_s:
         raise ValueError("State speed is outside vehicle limits.")
     if abs(state.lateral_speed) > state.speed + 1e-9:
@@ -131,7 +146,7 @@ def body_velocities(state: VehicleState, config: VehicleConfig | Mapping) -> tup
     """
     cfg = _config(config)
     _validate_state(state, cfg)
-    if cfg.model == "dynamic":
+    if cfg.model in ("dynamic", "dynamic_slip"):
         return math.sqrt(max(0.0, state.speed ** 2 - state.lateral_speed ** 2)), state.lateral_speed, state.yaw_rate
     beta = math.atan((cfg.lr_m / cfg.wheelbase_m) * math.tan(state.steering_angle))
     vx = state.speed * math.cos(beta)
@@ -167,6 +182,9 @@ def advance(state: VehicleState, action: Action, config: VehicleConfig | Mapping
         raise ValueError("dt must be positive.")
     _validate_state(state, cfg)
     command = action.bounded()
+    if cfg.model == "dynamic_slip":
+        from .slip_dynamics import advance_slip
+        return advance_slip(state, command, cfg, dt)
     if cfg.model == "dynamic":
         return _advance_dynamic(state, command, cfg, dt)
     target = command.steering * cfg.max_steering_rad
@@ -191,8 +209,8 @@ def advance(state: VehicleState, action: Action, config: VehicleConfig | Mapping
 class TyreForces:
     """Axle totals in wheel coordinates; positive slip/force acts left.
 
-    Longitudinal force gets the friction-circle capacity remaining after lateral
-    force. This lateral-priority allocation is a deliberate prototype assumption.
+    Legacy dynamic mode gives lateral force priority. Dynamic_slip projects both
+    force components onto the grip circle and also reports longitudinal slip.
     """
 
     front_slip_angle: float
@@ -203,6 +221,8 @@ class TyreForces:
     rear_lateral_force: float
     front_longitudinal_force: float
     rear_longitudinal_force: float
+    front_longitudinal_slip: float = 0.0
+    rear_longitudinal_slip: float = 0.0
 
 
 def aerodynamic_forces(speed: float, config: VehicleConfig | Mapping) -> tuple[float, float]:
@@ -257,6 +277,9 @@ def _tyre_forces(vx, vy, yaw, steering, command, cfg):
 def tyre_forces(state: VehicleState, action: Action, config: VehicleConfig | Mapping) -> TyreForces:
     """Inspect axle slip, load and friction-limited forces at the current state."""
     cfg = _config(config)
+    if cfg.model == "dynamic_slip":
+        from .slip_dynamics import slip_forces
+        return slip_forces(state, action.bounded(), cfg)[0]
     if cfg.model != "dynamic":
         raise ValueError("Tyre forces require the dynamic model.")
     vx, vy, yaw = body_velocities(state, cfg)

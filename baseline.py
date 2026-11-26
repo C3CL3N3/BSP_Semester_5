@@ -10,7 +10,7 @@ import platform
 from importlib.metadata import version
 
 from environment import Environment, ROOT, load_config
-from vehicle import Action
+from physics import Action
 
 # Deliberately conservative settings for environment validation, not lap-time tuning.
 DRIVER_SETTINGS = {

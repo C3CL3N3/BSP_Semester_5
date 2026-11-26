@@ -97,6 +97,9 @@ def load_run(path):
     signature = {'task': {k: v for k, v in config.items() if k not in ('seed', 'training', 'replay')},
                  'neat': {s: dict(parser[s]) for s in parser.sections()},
                  'versions': read_json(path / 'versions.json', {})}
+    code_hash = read_json(path / 'provenance.json', {}).get('source_sha256')
+    if code_hash:
+        signature['source_sha256'] = code_hash
     cohort = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()[:12]
     return dict(path=path, config=config, evaluations=evaluations, generations=generations,
                 species=read_json(path / 'species_history.json', []), cohort=cohort,
@@ -228,7 +231,7 @@ def study(paths, output, generation=None):
     for i, row in enumerate(summary, 1):
         lines.append(f'| {i} | {row["cohort"]} | {row["seed"]} | {row["evaluations"]} | {row["best_fitness"]} |')
     lines += ['', '## Interpretation', '',
-              '- Cohorts fingerprint simulation/task settings, NEAT settings and recorded package versions. Seed, training limits and recording settings are excluded. Matching cohorts are a prerequisite, not proof of identical code.',
+              '- Cohorts fingerprint simulation/task settings, NEAT settings and recorded package versions. Seed, training limits and recording settings are excluded. New runs also include the recorded source hash; older runs have no code identity. Matching cohorts are a prerequisite, not proof of identical execution conditions.',
               '- Curves use evaluation counts rather than generations. Compare at a common completed evaluation budget; final results can have different budgets.',
               '- No runs are pooled. Repeated seeds and repeated elite evaluations are not independent experimental replicates. Several distinct seeds are needed for uncertainty estimates.',
               '- Completion means all target laps. Partial-generation rates use only evaluated genomes. Red dotted lines mark partial generations; missing fields remain blank, never zero-filled.',

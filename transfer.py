@@ -41,7 +41,7 @@ def drive(env, network, *, live=False, speed=1.0):
         pygame.display.init()
         screen = pygame.display.set_mode((1100, 760))
         pygame.display.set_caption('Champion transfer - live simulation')
-        renderer = Renderer(replay)
+        renderer = Renderer(replay, view="follow")
         clock = pygame.time.Clock()
         paused = False
         accumulator = 0.
@@ -52,6 +52,16 @@ def drive(env, network, *, live=False, speed=1.0):
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
                         stopped = True
+                    if event.type == pygame.MOUSEWHEEL:
+                        renderer.zoom(0.85**max(-5,min(5,event.y)))
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_v:
+                        renderer.immersive = not renderer.immersive
+                    if event.type == pygame.KEYDOWN and event.key == pygame.K_f:
+                        renderer.toggle_view()
+                    if event.type == pygame.KEYDOWN and event.key in (pygame.K_EQUALS,pygame.K_PLUS,pygame.K_KP_PLUS):
+                        renderer.zoom(.85)
+                    if event.type == pygame.KEYDOWN and event.key in (pygame.K_MINUS,pygame.K_KP_MINUS):
+                        renderer.zoom(1/.85)
                     if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
                         paused = not paused
                 if not paused and not stopped:
@@ -72,7 +82,7 @@ def drive(env, network, *, live=False, speed=1.0):
                     break
             replay.metrics = env.metrics()
             if live:
-                screen.blit(renderer.draw(env.elapsed_time, live=True, paused=paused, playback_speed=speed), (0, 0))
+                screen.blit(renderer.draw(env.elapsed_time, live=True, paused=paused, playback_speed=speed, camera_dt=elapsed), (0, 0))
                 pygame.display.flip()
         if live and env.done and not stopped:
             print(json.dumps(env.metrics(), indent=2), flush=True)

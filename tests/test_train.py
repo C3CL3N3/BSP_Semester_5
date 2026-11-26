@@ -13,7 +13,7 @@ import neat
 
 from environment import ROOT, load_config as _load_config
 from train import (BudgetExpired, GenomeEvaluator, load_neat_config,
-                   network_action, reload_champion, train)
+                   network_action, reload_champion, train, run_genome, _json)
 
 
 def load_config():
@@ -99,6 +99,74 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(result["stop_reason"], "wall_clock_budget")
             self.assertEqual(result["evaluated_genomes"], 0)
             self.assertIsNone(result["champion"])
+
+    def test_atomic_json_failure_preserves_previous_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "record.json"
+            _json(path, {"fitness": 1})
+            with self.assertRaises(ValueError):
+                _json(path, {"fitness": math.nan})
+            self.assertEqual(json.loads(path.read_text()), {"fitness": 1})
+            self.assertEqual(list(Path(folder).iterdir()), [path])
+
+    def test_evaluation_limit_and_provenance(self):
+        config = load_config()
+        config["simulation"]["max_episode_s"] = .05
+        config["training"]["render_every_generations"] = 0
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "run"
+            result = train(config, ROOT / "neat.cfg", output,
+                           generations=3, budget_s=30, max_evaluations=2)
+            self.assertEqual(result["stop_reason"], "evaluation_limit")
+            self.assertEqual(result["evaluated_genomes"], 2)
+            self.assertEqual(result["completed_generations"], 0)
+            provenance = json.loads((output / "provenance.json").read_text())
+            self.assertEqual(len(provenance["source_sha256"]), 64)
+            self.assertIn("train.py", provenance["source_files_sha256"])
+            self.assertIn("physics/vehicle.py", provenance["source_files_sha256"])
+            self.assertIn("physics/slip_dynamics.py", provenance["source_files_sha256"])
+            self.assertIn("hardware", provenance)
+            status = json.loads((output / "status.json").read_text())
+            self.assertEqual(status, {"phase": "complete", "stop_reason": "evaluation_limit"})
+            before = (output / "status.json").read_bytes()
+            with self.assertRaises(FileExistsError):
+                train(config, ROOT / "neat.cfg", output, max_evaluations=1)
+            self.assertEqual((output / "status.json").read_bytes(), before)
+
+    def test_manual_stop_saves_finished_champion_and_restores_rng(self):
+        config = load_config()
+        config["simulation"]["max_episode_s"] = .05
+        config["training"]["render_every_generations"] = 0
+        calls = 0
+        def interrupt_second(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise KeyboardInterrupt
+            return run_genome(*args, **kwargs)
+        rng = random.getstate()
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "run"
+            with patch("train.run_genome", side_effect=interrupt_second):
+                result = train(config, ROOT / "neat.cfg", output, generations=2, budget_s=30)
+            self.assertEqual(result["stop_reason"], "manual_stop")
+            self.assertEqual(result["evaluated_genomes"], 1)
+            self.assertTrue(result["champion"]["reload_verified"])
+            rows = json.loads((output / "generation_metrics.json").read_text())
+            self.assertFalse(rows[0]["complete"])
+        self.assertEqual(random.getstate(), rng)
+
+    def test_crash_records_failure_status(self):
+        config = load_config()
+        config["training"]["render_every_generations"] = 0
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "run"
+            with patch("train.run_genome", side_effect=RuntimeError("test failure")):
+                with self.assertRaisesRegex(RuntimeError, "test failure"):
+                    train(config, ROOT / "neat.cfg", output, generations=2, budget_s=30)
+            status = json.loads((output / "status.json").read_text())
+            self.assertEqual(status["phase"], "failed")
+            self.assertEqual(status["error_type"], "RuntimeError")
 
     def test_auto_saves_each_improvement_but_not_ties_or_regressions(self):
         config = load_config()

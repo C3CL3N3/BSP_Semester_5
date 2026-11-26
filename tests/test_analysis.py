@@ -45,6 +45,19 @@ class AnalysisTests(unittest.TestCase):
             config.write_text('{"seed":7,"fitness":{"speed_bonus_weight":0}}')
             self.assertNotEqual(a['cohort'], load_run(b['path'])['cohort'])
 
+    def test_recorded_code_hash_separates_comparison_groups(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            a = self.make_run(root, 'a')
+            b = self.make_run(root, 'b')
+            old = load_run(a)['cohort']
+            for path in (a, b):
+                (path/'provenance.json').write_text(json.dumps({'source_sha256': 'same-code'}))
+            self.assertEqual(load_run(a)['cohort'], load_run(b)['cohort'])
+            self.assertNotEqual(load_run(a)['cohort'], old)
+            (b/'provenance.json').write_text(json.dumps({'source_sha256': 'changed-code'}))
+            self.assertNotEqual(load_run(a)['cohort'], load_run(b)['cohort'])
+
     def test_reports_preserve_sources_and_handle_missing_fields(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

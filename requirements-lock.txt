@@ -1,0 +1,16 @@
+# Tested dependency snapshot, Python 3.14.7 on Darwin arm64.
+# Other Python/platform combinations have not been verified with these exact pins.
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.67.0
+kiwisolver==1.5.1
+matplotlib==3.11.2
+neat-python==2.0.0
+numpy==2.5.4
+packaging==26.3
+pillow==13.0.0
+pygame-ce==2.5.8
+pyparsing==3.3.3
+python-dateutil==2.9.0.post0
+shapely==2.2.0
+six==1.17.0
