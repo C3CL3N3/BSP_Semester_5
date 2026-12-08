@@ -109,7 +109,12 @@ def load_replay(source) -> Replay:
     metrics = data["metrics"]
     if not math.isclose(metrics["elapsed_time"], trajectory[-1]["elapsed_time"], abs_tol=1e-8):
         raise ValueError("Metrics and trajectory durations disagree.")
-    return Replay(labels[driver], config, metrics, trajectory)
+    label = labels[driver]
+    if data.get('source_track') and data.get('target_track'):
+        algorithm = 'Full NEAT' if data.get('algorithm') == 'full' else 'Fixed topology'
+        label = (f'{algorithm}: {data["source_track"].title()} to {data["target_track"].title()}'
+                 f' | seed {data["seed"]} | genome {data["genome_id"]}')
+    return Replay(label, config, metrics, trajectory)
 
 
 @dataclass

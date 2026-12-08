@@ -1,8 +1,34 @@
 # Studying training outputs
 
+The [main study analysis plan](ANALYSIS_PLAN.md) starts with population evolution, then covers species, controller structure, the fixed-topology comparison and the remaining transfer experiment.
+
+For a readable account of the four completed population-analysis blocks, see the [population synthesis and meeting notes](RESULTS_SYNTHESIS.md). It explains record consistency, completion/progress, fitness/rewards and failure modes, with a short speaking version and likely questions.
+
+The separate [meeting keyword sheet](POPULATION_MEETING_KEYWORDS.md) provides short prompts, key numbers and figure links to keep open during the discussion.
+
 I use this folder to inspect the population records after training. The script reads JSON and settings, exports CSV tables and draws figures. It does not run the simulator, load pickle genomes or modify the training folders.
 
 Run these commands from the project root, with the same virtual environment used for training. No additional packages are needed.
+
+## Completed population analysis
+
+The [population report](reports/main-study-20261203-population/REPORT.md), completed on 3 December 2026, links four documented blocks:
+
+1. Reconciliation of all individual records with the generation, species and champion summaries.
+2. Population completion, partial progress and first-success events.
+3. Population fitness distributions, reward contributions and conditional successful pace.
+4. Failure modes over training and at the final generation.
+
+Each block has its own report, tables and figures where useful. The [code guide](main_study/README.md) explains what each function does and why. The [execution record](reports/main-study-20261203-population/REPRODUCE.md) contains the exact command, code copies, input hashes and software versions. Source training files were not changed.
+
+Reproduce the population stage into a new folder:
+
+```sh
+.venv/bin/python -m unittest tests.test_population_analysis
+.venv/bin/python analysis/main_study/population.py outputs/study-20261126-053354-965748Z --output analysis/reports/population-rerun
+```
+
+Species/diversity, detailed controller topology, the paired algorithm comparison and spatial transfer interpretation remain the next analysis blocks.
 
 ## One run
 
@@ -282,6 +308,31 @@ This loads the trusted saved genome and its own NEAT configuration. It preserves
 Space pauses and Escape stops. The final frame stays visible until the window is closed. Without `--live`, the same episode runs without a display. Closing early records `user_stopped: true`; this is an interrupted test, not an environment termination or completed lap.
 
 After the window closes, the result is saved in a new `outputs/transfer-.../champion_episode.json`, including source run, genome ID, embedded target configuration, metrics and trajectory. It can be viewed again with `python replay.py outputs/<transfer-folder>`. Transfer folders are episode records, not training populations, so `study.py` does not treat them as training runs.
+
+## Main study transfer tests
+
+The study runner uses the embedded frozen geometry and target episode caps, rather than raw track assets. It evaluates all twenty saved champions on all three circuits, without training. Twenty own-circuit checks must reproduce the saved terminal metrics exactly before the forty cross-circuit tests begin. Runtime versions and source/champion hashes are recorded; a mismatch or execution error stops the queue.
+
+Prepare a new folder, then start its queue:
+
+```sh
+.venv/bin/python analysis/main_study/transfer_study.py outputs/transfer-study-20261202 --study outputs/study-20261126-053354-965748Z
+.venv/bin/python analysis/main_study/transfer_study.py outputs/transfer-study-20261202 --start --workers 3
+```
+
+The second command also continues a stopped queue, reusing verified finished episodes. A driving failure such as going off track is a valid result. A runtime error, interruption or own-circuit mismatch is not a successful evaluation. Source training folders are left untouched.
+
+Watch a finished Spielberg-trained seed-42 champion on Monza:
+
+```sh
+.venv/bin/python analysis/main_study/transfer_study.py outputs/transfer-study-20261202 --watch spielberg-s42-full--monza
+```
+
+Every episode is named `<source-run>--<target>`, for example `monza-s43-full--budapest` or `spielberg-s46-fixed--monza`. IDs and progress are in `queue.json` and `status.json`. Watching a saved episode can happen while the other tests continue, and closing replay does not interrupt the evaluation queue. Use `--speed 2` for faster replay; Space pauses, F switches view, +/- zooms, arrow keys seek and Escape closes.
+
+Full trajectories and effective settings are in `episodes/<id>/champion_episode.json`. Each `result.json` includes measured compute time, an episode hash and any reproduction differences. After all sixty episodes finish, `RESULTS.md` gives completion and progress by source/target, with conditional lap times; `results.json` contains the individual terminal metrics. The fixed-topology Spielberg results remain separate from the primary full-NEAT comparison.
+
+For a single live demonstration using a frozen target, the existing transfer command also accepts `--target-config <saved-study-run>/config.json --live`. This uses the target's embedded track and time cap while retaining the source driver settings. A live demonstration is separate from the registered sixty-episode batch.
 
 ## Wheel-slip model and speed reward update (13 November 2026)
 

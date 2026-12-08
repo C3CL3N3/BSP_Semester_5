@@ -1,6 +1,7 @@
 """Drive a saved champion on another track, without training it again."""
 
 import argparse
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime, timezone
 import json
@@ -14,10 +15,18 @@ from environment import Environment, ROOT, load_config
 from train import load_neat_config, network_action
 
 
-def prepare(source, track, max_seconds=None):
+def prepare(source, track=None, max_seconds=None, *, target_config=None):
     config = load_config(source / 'config.json')
-    config['track'] = {'shape': 'file', 'path': str(track.resolve()),
-                       'boundary_contact_allowed': config['track'].get('boundary_contact_allowed', True)}
+    if target_config is not None:
+        if track is not None or max_seconds is not None:
+            raise ValueError('Use a target config without separate track/time overrides.')
+        target = load_config(target_config) if isinstance(target_config, (str, Path)) else target_config
+        config['track'] = deepcopy(target['track'])
+        config['simulation']['max_episode_s'] = target['simulation']['max_episode_s']
+    else:
+        track = track or ROOT / 'tracks/monza.json'
+        config['track'] = {'shape': 'file', 'path': str(track.resolve()),
+                           'boundary_contact_allowed': config['track'].get('boundary_contact_allowed', True)}
     if max_seconds is not None:
         config['simulation']['max_episode_s'] = max_seconds
     env = Environment(config)
@@ -31,13 +40,13 @@ def prepare(source, track, max_seconds=None):
 
 
 def drive(env, network, *, live=False, speed=1.0):
-    from replay import Replay, Renderer
     trajectory = [{'elapsed_time': 0., **asdict(env.state), 'maximum_validated_progress': 0., 'action': None}]
-    replay = Replay('Transferred NEAT champion', env.config, env.metrics(), trajectory)
     stopped = False
     renderer = None
     if live:
+        from replay import Replay, Renderer
         import pygame
+        replay = Replay('Transferred NEAT champion', env.config, env.metrics(), trajectory)
         pygame.display.init()
         screen = pygame.display.set_mode((1100, 760))
         pygame.display.set_caption('Champion transfer - live simulation')
@@ -80,8 +89,8 @@ def drive(env, network, *, live=False, speed=1.0):
                     accumulator -= env.simulation['controller_dt_s']
                 if env.done:
                     break
-            replay.metrics = env.metrics()
             if live:
+                replay.metrics = env.metrics()
                 screen.blit(renderer.draw(env.elapsed_time, live=True, paused=paused, playback_speed=speed, camera_dt=elapsed), (0, 0))
                 pygame.display.flip()
         if live and env.done and not stopped:
@@ -103,7 +112,9 @@ def drive(env, network, *, live=False, speed=1.0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='Trusted training folder or champion snapshot')
-    parser.add_argument('--track', type=Path, default=ROOT/'tracks/monza.json')
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument('--track', type=Path, help='Track asset; defaults to tracks/monza.json')
+    target.add_argument('--target-config', type=Path, help='Use embedded study track and its episode limit; retain source driver settings')
     parser.add_argument('--live', action='store_true', help='Watch physics run in a window')
     parser.add_argument('--speed', type=float, default=1., help='Target live playback rate; limited by available CPU')
     parser.add_argument('--max-seconds', type=float, help='Optional episode time limit; other source settings stay unchanged')
@@ -112,8 +123,9 @@ def main():
     if not math.isfinite(args.speed) or args.speed <= 0:
         parser.error('--speed must be finite and positive')
     try:
-        env, network, key = prepare(args.source, args.track, args.max_seconds)
-        output = args.output or ROOT/'outputs'/f'transfer-{args.source.name}-{args.track.stem}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S-%fZ}'
+        env, network, key = prepare(args.source, args.track, args.max_seconds, target_config=args.target_config)
+        label = (args.target_config or args.track or ROOT/'tracks/monza.json').stem
+        output = args.output or ROOT/'outputs'/f'transfer-{args.source.name}-{label}-{datetime.now(timezone.utc):%Y%m%d-%H%M%S-%fZ}'
         output.mkdir(parents=True, exist_ok=False)
         print(f'Transfer output: {output.resolve()}', flush=True)
         print(f'Genome {key}, {env.track.length:.2f} m track, {env.target_laps} target laps. No training.', flush=True)
