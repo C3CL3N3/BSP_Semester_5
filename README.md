@@ -4,6 +4,8 @@ I use this prototype to study whether NEAT can evolve a driver on a simulated tr
 
 I started with an oval and a kinematic bicycle model. This Mac version uses a longer technical track, wheel-slip tyre forces, longitudinal load transfer and aerodynamic loads. Genome evaluation remains serial. The model is still a simplified experiment with demonstration parameters.
 
+This branch uses the experimental conservative mutation profile in `neat.cfg`. The completed study's original profile is preserved in `configs/neat_reference.cfg`. See the [evolution experiment notes](analysis/evolution/README.md) for the changes, validation and comparison commands.
+
 ## Setup and first run
 
 Use Python 3.11 or newer. Create a fresh environment on each machine:
@@ -56,13 +58,15 @@ I use `neat-python` for speciation, reproduction and mutation. The simulator, ob
 | Activation / aggregation | Sigmoid / sum |
 | Elite genomes copied | 2 per surviving species |
 | Parent pool | Best 20% within each species, rounded up; at least two where available |
-| Compatibility threshold | 3.0 |
+| Compatibility threshold | 2.0 |
 | Stagnation limit / protected species | 10 generations / best 2 |
-| Weight mutation rate / replacement rate | 0.8 / 0.1 |
-| Bias mutation rate / replacement rate | 0.7 / 0.1 |
-| Mutation standard deviation | 0.5 |
-| Node addition / deletion attempt rates | 0.2 / 0.2 |
-| Connection addition / deletion attempt rates | 0.5 / 0.5 |
+| Weight mutation rate / replacement rate | 0.25 / 0.01 |
+| Bias mutation rate / replacement rate | 0.25 / 0.01 |
+| Mutation standard deviation | 0.15 for weights; 0.10 for biases |
+| Node addition / deletion attempt rates | 0.03 / 0.01 |
+| Connection addition / deletion attempt rates | 0.08 / 0.02 |
+| Structural mutation | At most one add/delete operator attempted per child |
+| Enabled-state mutation rate | 0.002 |
 
 The parent pool belongs to each species, not a single global ranking. Mutation can change the network structure. Some structural attempts fail, for example if a connection would create a feed-forward cycle. Fitness-threshold stopping is disabled.
 

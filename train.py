@@ -79,6 +79,8 @@ class GenomeEvaluator:
         self.evaluations = []
         self.species_history = []
         self.species_set = None
+        self.ancestors = {}
+        self.previous_population_ids = set()
         self.output_dir = Path(output_dir) if output_dir is not None else None
         self.render_every = config["training"].get("render_every_generations", 0)
         if self.render_every != "auto" and (isinstance(self.render_every, bool) or not isinstance(self.render_every, int) or self.render_every < 0):
@@ -138,7 +140,13 @@ class GenomeEvaluator:
                 results.append(genome.fitness)
                 if generation_champion is None or genome.fitness > generation_champion.fitness:
                     generation_champion = deepcopy(genome)
-                self.evaluations.append({"generation": generation, "genome_id": genome_id, **metrics})
+                # Track inherited parents without drawing random numbers. Keeping
+                # offspring separate prevents elite copies from inflating the
+                # apparent success of newly created controllers.
+                origin = ('initial' if generation == 0 else
+                          'retained' if genome_id in self.previous_population_ids else 'offspring')
+                self.evaluations.append({"generation": generation, "genome_id": genome_id, **metrics,
+                                         "origin": origin, "parent_ids": list(self.ancestors.get(genome_id, ()))})
                 if self.champion is None or genome.fitness > self.champion.fitness:
                     self.champion = deepcopy(genome)
                     self.champion_metrics = metrics
@@ -156,6 +164,11 @@ class GenomeEvaluator:
                 row, species_rows = summarise(generation, genomes, self.evaluations[first_row:],
                                                neat_config, self.species_set)
                 row["complete"] = row["complete"] and not interrupted
+                for origin in ('initial', 'retained', 'offspring'):
+                    members = [r for r in self.evaluations[first_row:] if r['origin'] == origin]
+                    row[origin + '_count'] = len(members)
+                    known = members and all('completed' in r for r in members)
+                    row[origin + '_success_rate'] = (sum(r['completed'] for r in members) / len(members)) if known else None
                 self.generations.append(row)
                 self.species_history.extend(species_rows)
                 if self.output_dir is not None:
@@ -171,6 +184,7 @@ class GenomeEvaluator:
                         self.render_generation(generation_champion, neat_config, generation)
                     finally:
                         random.setstate(rng)
+            self.previous_population_ids = {key for key, _ in genomes}
 
 
 def _json(path, value):
@@ -328,6 +342,7 @@ def _train(config, neat_path, output_dir, *, generations=None, budget_s=None, ma
         random.seed(config["seed"])
         population = neat.Population(neat_config)
         evaluator.species_set = population.species
+        evaluator.ancestors = population.reproduction.ancestors
         try:
             population.run(evaluator, generations)
             if not neat_config.no_fitness_termination and evaluator.champion and evaluator.champion.fitness >= neat_config.fitness_threshold:
