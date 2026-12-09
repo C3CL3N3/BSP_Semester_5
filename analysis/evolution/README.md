@@ -67,7 +67,31 @@ The 8 December check finished all 48 child episodes. All three source-parent rec
 
 The conservative profile had higher median progress and fitness for each of the three parents, but completion was lower for seed 42. The result supports further testing of behaviour preservation; it is not a universal improvement. The totals combine related children from three selected parents and are not independent training-seed success estimates.
 
-The [diagnostic report](../../outputs/evolution-inheritance-20261208/REPORT.md), individual CSV records and exact profiles remain in the separate output folder. No fresh 50-generation comparison has been launched yet.
+The [diagnostic report](../../outputs/evolution-inheritance-20261208/REPORT.md), individual CSV records and exact profiles remain in the separate output folder.
+
+## Seed 42 training check
+
+The fresh paired comparison was launched on 8 December in `outputs/evolution-pair-s42-20261208/`: reference and conservative profiles, fifty generations and 2,500 finished evaluations per profile, with a two-hour training cap each. Both runs use the frozen Spielberg task and start from exactly matched numerical populations. Generation 0 also produced identical best and mean fitness.
+
+The saved runner [run_pair.py](run_pair.py) freezes the training source, both configs, seed, versions and initial-population hashes before starting two processes. On completion it automatically writes `REPORT.md`, `comparison.csv` and `comparison.png` in that output folder. If a run is time-capped, comparisons use the largest shared complete-generation evaluation budget. A run error or interruption is retained for inspection.
+
+Inspect its status without launching anything:
+
+```sh
+.venv/bin/python analysis/evolution/run_pair.py outputs/evolution-pair-s42-20261208
+```
+
+Follow the two training logs:
+
+```sh
+tail -f outputs/evolution-pair-s42-20261208/reference-s42.log outputs/evolution-pair-s42-20261208/conservative-s42.log
+```
+
+Reproduce the setup into a new output directory, then add `--start` to execute its prepared pair:
+
+```sh
+.venv/bin/python analysis/evolution/run_pair.py outputs/evolution-pair-s42-rerun --config outputs/study-20261126-053354-965748Z/runs/spielberg-s42-full/config.json --seed 42 --generations 50 --hours 2
+```
 
 ## Fresh training comparison
 
