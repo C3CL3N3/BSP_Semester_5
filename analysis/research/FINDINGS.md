@@ -1,67 +1,191 @@
-# Population, reproduction and topology: research findings
+# analysis notes - draft
 
-14 December 2026. This analysis extends the four population blocks from 3 December. The new conservative condition is exploratory.
+14 Dec 2026. Working notes from the recorded results. The conservative runs were added after looking at the original study, so this part is exploratory.
 
-## What I did
+## numbers first
 
-I reconciled the five uploaded conservative runs with the twenty completed main-study runs, aligned their evaluation budgets, separated new offspring from retained elites, inspected actual creating parents where recorded, reconstructed effective champion networks and compared pace at three levels. The analysis covers 437,500 evaluations and 8,750 complete populations. It starts no new training or simulator episodes.
+- original study: 20 runs. Full NEAT on Spielberg, Monza, Budapest, five seeds each. Then five fixed-topology Spielberg runs.
+- new conservative run: Spielberg only, seeds 42 to 46. Fresh populations, no old champion loaded.
+- 50 individuals, 350 evaluated generations, 17,500 evaluations per run. Target = 3 laps.
+- so 25 runs now, 437,500 evaluations and 8,750 complete populations.
+- all five conservative jobs finished their budget. But only 4/5 found a driver that finishes the circuit. Seed 44 never completed one lap.
 
-## 1. Did the population gain knowledge?
+All training budgets finished. Successful driving was found in 24 of the 25 runs; conservative seed 44 used the full budget without solving the task.
 
-Yes, but the improvement was uneven. The original search found successful controllers on every circuit, while most newly created individuals still failed. The original low population median should be read as limited spread of reliable behaviour, not absence of inheritance or absence of learning.
+## what was checked
 
-On Spielberg, median completion over the last twenty generations rises from 12.1% under original full NEAT to 29.9% under conservative evolution. The new-offspring median rises from 4.46% to 26.98%. This is achieved with two retained individuals in every conservative generation, rather than extra elite copies.
+- same Spielberg car, track, observations, physics and reward across the three conditions. Episode cap 1,740 simulated seconds.
+- the initial population hashes match for the same seeds. First 50 recorded outcomes also match exactly.
+- checked individual rows against population/species summaries, lap timing, rewards and saved champions. No discrepancies in the checks.
+- input hashes before and after the analysis match. The raw recordings were not changed.
+- this checks record consistency. It does not show the car model is physically calibrated.
 
-The cost is less reliable discovery: conservative seed 44 never solves the task, seed 43 succeeds only near the end, and all five conservative runs remain in one species. The evidence supports better retention in several runs and weaker exploration in at least one. It does not establish an optimal evolution strategy.
+Independent repeats = five seeds per condition. Not 437,500 independent samples. Elites repeat, generations are related and three laps of one controller are not three new experiments.
 
-## 2. Why was fixed topology competitive?
+## reproduction / did the population gain knowledge?
 
-The fixed champion is faster in 4/5 matched Spielberg pairs. The available geometry inputs allow useful direct feedback control. Fixing the architecture keeps all direct sensor routes available while weights adapt. The broader topology search may spend part of its budget disrupting and rebuilding useful routes. This is a plausible explanation, not a measured per-operator causal effect.
+The population did improve, and the original experiment found a successful champion in every run. The weaker part was how often a new individual could still drive properly after reproduction.
 
-Full NEAT starts with the fixed architecture, so it did not fail to discover that class. It followed different stochastic weight and structure trajectories. The fixed champions share a graph but have very different pace. Network weights, biases and resulting driving behaviour matter alongside topology.
+- NEAT here: no gradient descent and no learning during the episode. Weights and structure change between generations.
+- within each surviving species: keep 2 elites unchanged; choose parents from the best 20%, rounded up, at least two where available.
+- parents sampled uniformly in this pool, with replacement. So the same individual can be both parents.
+- child = crossover, then mutation. A successful parent does not guarantee a successful child.
+- if only one species of 50: 10 possible parents, 2 retained individuals, 48 new children. With more species this is done separately per species.
+- species allocation uses normalised mean fitness. Stagnation uses the species maximum here, with the best two species protected.
 
-## 3. What do the topology and time comparisons show?
+For old runs I can separate retained IDs from new IDs. There is no parent log there. New conservative runs have parent IDs, which is usefull to check actual parent/child outcomes. Old parent IDs on a retained genome still describe its original birth, not a new child.
 
-| Circuit / condition | Successful selected champions | Fastest mean lap, s | Median mean lap, s | Slowest mean lap, s |
+| Spielberg condition | last-20 population % | last-20 offspring % | retained / 50 |
+| --- | --- | --- | --- |
+| original full | 12.1 | 4.46 | 4.0 |
+| fixed | 16.6 | 9.35 | 4.4 |
+| conservative | 29.9 | 26.98 | 2.0 |
+
+These numbers: first average the last 20 generations within each seed, then take the median of those five run values. Not the completion rate of just the final generation.
+
+Conservative has fewer elite copies, not more. So the higher offspring success cannot be explained by just copying more winners. But it is still mostly an unsuccessful population, and one whole seed never solves it.
+
+![Spielberg population and offspring completion. Each line = pointwise median across five seeds. The full report keeps the individual seed curves too.](figures/population-summary.png)
+
+## parents that already succeed
+
+| seed | children, both parent slots successful | children successful | % successful |
+| --- | --- | --- | --- |
+| 42 | 16476 | 6594 | 40.02 |
+| 43 | 924 | 151 | 16.34 |
+| 44 | 0 | 0 | not defined |
+| 45 | 10693 | 2847 | 26.62 |
+| 46 | 15055 | 3576 | 23.75 |
+
+- this uses all post-initial generations, not only the last 20.
+- includes self-crosses. Children of the same parents are related observations, not independent seed repeats.
+- seed 44 has no successful parents. Its empty category is not a measured 0% transmission rate.
+- even with both parents successful, lots of children fail. So inheriting genes and inheriting the full driving behaviour are different things.
+
+![Offspring completion grouped by the creating parents' outcomes. Each curve is one conservative seed, using all post-initial generations. Categories without children have no measured rate.](figures/parent-offspring.png)
+
+## mutation and inherited behaviour
+
+- original weight mutation: perturb or replace an expected 43.2 of the initial 48 weights per child mutation. Conservative: 12.48.
+- this is from configuration probabilities. It is not a count of the actual changes in every trained child.
+- original structural settings give 84% nominal chance of at least one add/delete attempt. New settings choose at most one, probabilities sum to 0.14. An attempt can fail.
+- possible problem: coordinated steering/throttle/brake behaviour gets disturbed. Crossover can also mix coordinated parameters.
+- several mutation settings change together, so the comparison measures the combined profile rather than the separate effect of weight mutation, structural mutation or crossover.
+- earlier mutation-only check: 2/24 reference children completed vs 11/24 conservative, from three selected successful parents. This was a small development diagnostic, not five training repeats.
+
+Smaller changes preserve useful behaviour more often in several seeds. In seed 44, the search remains around a policy that fails. The two outcomes show the retention and exploration sides of the same strategy.
+
+## where conservative gets stuck
+
+| seed | first success, evaluation | final-20 population completion % | training hours |
+| --- | --- | --- | --- |
+| 42 | 236 | 45.8 | 25.60 |
+| 43 | 15940 | 19.0 | 2.29 |
+| 44 | not reached | 0.0 | 0.85 |
+| 45 | 5882 | 30.2 | 11.93 |
+| 46 | 572 | 29.9 | 13.85 |
+
+- all five conservative runs stayed in one species for all 350 generations.
+- original full Spielberg runs reached 4 or 5 species; fixed reached 3 to 5.
+- every final conservative pair is below compatibility threshold 2. Final mean distances about 0.22 to 0.39.
+- one species does not mean the networks are identical. There is still different weights, structures and outcomes.
+- top two species are protected from stagnation removal. With only one, that group cannot be removed by stagnation. Seed 44 keeps the best available policy, even though it fails.
+- smaller changes and low genetic spread go together with limited exploration in seed 44. Threshold stays at 2 in this follow-up, so its separate effect is not measured.
+
+![Species counts and mean pairwise genetic distances on Spielberg. Thin curves show seeds; the dark curve is their pointwise median. The threshold is a reference for the distance scale, while assignment uses species representatives.](figures/species-diversity.png)
+
+Compute note: 54.52 summed training process-hours for the five conservative runs. Not calendar queue duration, since up to three jobs ran together. Short failed episodes are cheaper, so a quickly finished seed is not necessarily a good result. Final replay/baseline work is outside the training time.
+
+## fixed topology - why better here?
+
+| seed | original full lap s | fixed lap s | conservative lap s |
+| --- | --- | --- | --- |
+| 42 | 288.13 | 248.98 | 250.58 |
+| 43 | 313.22 | 266.07 | 264.65 |
+| 44 | 271.35 | 263.59 | no completed time |
+| 45 | 230.17 | 273.49 | 214.18 |
+| 46 | 261.60 | 148.85 | 173.65 |
+
+Fixed topology gives a faster champion in four of the five original matched Spielberg pairs. Seed 45 favours full NEAT. For this task and evaluation budget, the direct fixed network is a competitive baseline.
+
+- fixed network: 16 inputs, 3 sigmoid outputs, no hidden nodes, all 48 direct input-output links. Only weights/biases evolved; structure and enabled-state mutation disabled.
+- full NEAT starts with the SAME architecture. So it did not fail to discover that topology. It did not find the same useful parameter combination in its search.
+- inputs already give heading error, offset, boundary rays, speed/yaw and map lookahead. Direct feedback can work with these features. Not learning from raw camera images.
+- possible benefit of fixed: keep all direct routes while tuning weights. Full NEAT also changes/disables/deletes them and may spend evaluations repairing behaviour.
+- this is a possible search-cost explanation, not a causal result for one operator. Fixed also freezes enabled states, not just hidden-node additions.
+- all four successful conservative champions are faster than their matched original full champion. Conservative seed 44 has no completed time, giving four successful seeds compared with five under original full NEAT.
+
+![Left: selected-champion mean lap by seed. The missing conservative time belongs to failed seed 44. Right: fastest-to-slowest range and median among successful final-population members, with successful counts out of 50.](figures/pace-comparison.png)
+
+## topology: counts vs what actually runs
+
+- stored hidden nodes and enabled links can overstate the network evaluated by the feed-forward builder. Some genes are unused.
+- checked the actual builder, including bias-only nodes. A zero-weight edge still counts as a structural edge, not proof the sensor matters.
+- original Spielberg champions: 4/5 have no effective hidden nodes, the fifth has two.
+- all five fixed champions have the same direct 48-link graph. But lap times still go from 148.85 to 273.49 s. So weights matter a lot, not just topology.
+- conservative champions have zero to four effective hidden nodes. Successful ones do not all have one common size.
+- failed seed 44: two stored hidden nodes but one evaluated; 26 enabled links but 24 evaluated. Still only 3.60% validated progress of the three-lap target, ending off track.
+- for most other failed individuals the saved records contain sizes and outcomes, without the full genome. Their comparisons therefore use size distributions rather than exact topology diagrams.
+- cross-seed comparison uses labelled direct edges. Hidden node IDs from independent runs are not matching biological labels. No graph-isomorphism or sensor-ablation claim.
+
+![One successful selected controller and the failed conservative seed 44. Blue/red = positive/negative weight. Only used inputs are shown. Two examples only, not a test of the effect of network size.](figures/success-failure-topologies.png)
+
+![Effective networks ranked by successful champion mean lap within each Spielberg condition. With four conservative successes, the middle-ranked example is the lower-middle actual controller. Blue/red edges show weight sign; unused inputs are omitted.](figures/champion-topologies.png)
+
+## best / median / worst time - three different questions
+
+1) Across the selected champions from different seeds. Use mean of the three laps for each champion first, then compare those means:
+
+| condition | solved | best s | median s | worst s |
 | --- | --- | --- | --- | --- |
-| spielberg / full | 5/5 | 230.17 | 271.35 | 313.22 |
-| monza / full | 5/5 | 190.81 | 266.03 | 333.65 |
-| budapest / full | 5/5 | 182.01 | 243.17 | 290.65 |
-| spielberg / fixed | 5/5 | 148.85 | 263.59 | 273.49 |
-| spielberg / conservative | 4/5 | 173.65 | 232.38 | 264.65 |
+| spielberg full | 5/5 | 230.17 | 271.35 | 313.22 |
+| monza full | 5/5 | 190.81 | 266.03 | 333.65 |
+| budapest full | 5/5 | 182.01 | 243.17 | 290.65 |
+| spielberg fixed | 5/5 | 148.85 | 263.59 | 273.49 |
+| spielberg conservative | 4/5 | 173.65 | 232.38 | 264.65 |
 
-Most original Spielberg champions are sparse networks without hidden nodes. More hidden nodes do not consistently imply better performance, and a failed conservative controller has an effective size overlapping successful controllers. Stored genes can overstate the network actually evaluated.
+Conservative median time uses the four successful seeds; seed 44 has no completed-race time. I compare raw lap times within the same circuit.
 
-I report best, median and worst times across successful champions, within each champion's three laps, and within successful final-population members. These have different denominators. Failed attempts retain their progress and termination reason, with no fabricated lap time.
+2) Within one selected champion: best, median and worst of its three laps. Main mean includes the standing start; laps 2 and 3 give a secondary pace description. Those three laps are still one episode.
 
-## What I would say in the meeting
+3) Within the final population: fastest, median and slowest successful member, with its successful count out of 50 next to it. Failed-attempt duration is not a lap time.
 
-> I found successful drivers in the original experiment, but successful behaviour did not spread reliably to new individuals. The conservative settings improve offspring completion in several seeds without increasing elitism. They also reduce genetic spread, and one seed never solves the circuit. Fixed topology remains a strong baseline because this task can be solved with direct geometry-based control. The results point to a balance between preserving useful policies and exploring new ones; they do not justify simply adding nodes or training longer.
+| Spielberg seed 46 | successes / 50 | fastest mean s | median mean s | slowest mean s |
+| --- | --- | --- | --- | --- |
+| full | 5/50 | 261.60 | 277.67 | 365.46 |
+| fixed | 13/50 | 148.84 | 323.47 | 497.28 |
+| conservative | 15/50 | 173.65 | 217.24 | 244.50 |
 
-## Evidence and limits
+The complete per-run tables remain in the checked analysis: champions.csv has each champion's three-lap summaries, pace.csv has final-population ranges. The champion is selected by total fitness, not by a separate fastest-lap test.
 
-The independent repeats are the five seeds per condition. The conservative condition was chosen after inspecting the original results, so it is exploratory. Several mutation settings change together. Original parent IDs and complete failed-population genomes are unavailable. Successful-time summaries are conditional and do not replace seed success rates. Generalisation of the conservative controllers has not been tested.
+## speed and reward
 
-The original frozen transfer batch remains separate: twenty own-circuit checks and forty cross-circuit episodes were completed. This execution does not add conservative transfer results or complete the remaining geometric explanation of transfer failures.
+- fitness = validated progress fraction + 2 if completed + time bonus + speed bonus - pedal overlap penalty.
+- time bonus for completed episodes = 2*150 / (150 + mean lap time). Explicit speed weight 0.25, overlap weight 0.05.
+- the completion reward lets a successful minority lift the mean while the median remains low. The completion, mean-fitness and median-fitness records describe these different parts of the population.
+- fastest selected Spielberg champion: fixed seed 46, mean lap 148.85 s. Mean throttle command 0.807; brake above 0.10 in about 48.2% of action samples.
+- failed conservative seed 44: mean throttle 0.875, almost no braking, off track. More throttle alone clearly is not enough.
+- these are action commands. Not tyre forces or measured acceleration, and not a proof of the physical cause of failure.
 
-## Reports
+## what the results show
 
-- [Input checks and design](05-integrity-and-design/REPORT.md)
+The original population gained some useful behaviour, but new children were unreliable. Conservative changes improve retention in several seeds without extra elite copies. At the same time genetic spread gets much lower and one seed never finds a solution. So there is a balance between preserving a policy and exploring for a new one.
 
-- [Reproduction](06-reproduction/REPORT.md)
+Fixed topology performs well with the supplied geometric features. The fastest fixed controller and the sparse full-NEAT champions both show that useful driving is possible without hidden nodes. Their different weights and driving actions still produce very different times.
 
-- [Species and diversity](07-species-and-diversity/REPORT.md)
+## scope and remaining work
 
-- [Fixed versus evolved topology](08-fixed-versus-evolved/REPORT.md)
+- five seeds per condition only. The new settings were chosen after inspecting the original results.
+- cannot isolate each mutation operator. No original creating-parent log; no whole-population genome checkpoints.
+- simulation is deterministic and has ideal geometric observations. Car parameters are demonstration assumptions, not a calibrated race car.
+- the original transfer study did 20 exact own-circuit checks and 40 cross-circuit tests. This draft adds no new transfer episodes.
+- conservative champions have NOT been tested on other circuits. Geometry/spatial explanation of the original transfer results still remains.
+- possible next question: separate parameter mutation, structure mutation and crossover. Also consider how to keep exploration after successful behaviour becomes easier to retain. These are ideas, not new experiments already performed.
 
-- [Effective networks](09-effective-topology/REPORT.md)
+## where to find the evidence
 
-- [Pace and failures](10-pace-and-failures/REPORT.md)
-
-
-
-## Reproduce
-
-
-
-See [REPRODUCE.md](REPRODUCE.md), `EVIDENCE.json` and the compact CSV tables; the full local execution also retains `RUN.json` and exact code copies. The LaTeX version is [RESEARCH_ANALYSIS.tex](RESEARCH_ANALYSIS.tex).
+- main data: outputs/study-20261126-053354-965748Z
+- new data: outputs/conservative-spielberg-20261210-125759-626255Z
+- full analysis: analysis/main_study/evolution.py; EVIDENCE.json identifies the published execution, with detailed per-run exports under analysis/reports/
+- methods/code checks, file hashes and exact source copies are saved with that execution. No new training or simulator episodes were needed for this draft.
+- NEAT rules checked against the installed neat-python 2.0.0 source. The draft keeps the same results; only presentation changed.

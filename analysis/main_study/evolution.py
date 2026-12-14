@@ -27,6 +27,7 @@ from analysis.study import write_csv
 
 SOURCES = ['analysis/main_study/evolution.py', 'analysis/main_study/evolution_data.py',
            'analysis/main_study/evolution_plots.py', 'analysis/main_study/evolution_reports.py',
+           'analysis/main_study/research_notes.py', 'analysis/main_study/check_document.py',
            'analysis/main_study/population_data.py', 'analysis/first_look/first_look.py',
            'analysis/study.py', 'train.py', 'tests/test_evolution_analysis.py']
 
@@ -92,7 +93,7 @@ def main():
             from analysis.main_study.evolution_reports import reports
             log('Draw seed-level figures and effective controller graphs.')
             figures(data, output)
-            log('Write the analysis blocks and LaTeX research document.')
+            log('Write comparison tables and research notes.')
             reports(data, output)
         log('Check that all source data are unchanged.')
         changed = [name for name, digest in data['inputs'].items() if file_hash(Path(name)) != digest]
@@ -119,26 +120,16 @@ def main():
 
 
 def publish(output, metadata):
-    """Keep the article and its evidence readable without publishing raw runs."""
-    from analysis.main_study.evolution_reports import BLOCKS
+    """Refresh the research notes, figures and compact evidence tables."""
     target = ROOT / 'analysis/research'
     target.mkdir(exist_ok=True)
-    for name in ('RESEARCH_ANALYSIS.tex', 'condition-summary.csv', 'paired-differences.csv',
+    for name in ('RESEARCH_NOTES.tex', 'FINDINGS.md', 'SOURCES.json', 'condition-summary.csv', 'paired-differences.csv',
                  'champions.csv', 'runs.csv', 'pace.csv', 'parent-outcomes.csv', 'direct-edge-similarity.csv', 'checks.json'):
         shutil.copy2(output / name, target / name)
     # Markdown needs previews; LaTeX needs vector figures. Both serve a reader.
     (target / 'figures').mkdir(exist_ok=True)
     for path in (output / 'figures').iterdir():
         shutil.copy2(path, target / 'figures' / path.name)
-    for block in BLOCKS:
-        (target / block).mkdir(exist_ok=True)
-        prose = (output / block / 'REPORT.md').read_text()
-        prose = prose.replace('[execution record](../REPRODUCE.md)', '[execution record](../EVIDENCE.json)')
-        (target / block / 'REPORT.md').write_text(prose)
-    shutil.copy2(output / 'REPORT.md', target / 'FINDINGS.md')
-    prose = (target / 'FINDINGS.md').read_text().replace('`RUN.json`, the saved source copies and CSV tables',
-              '`EVIDENCE.json` and the compact CSV tables; the full local execution also retains `RUN.json` and exact code copies')
-    (target / 'FINDINGS.md').write_text(prose)
     # Paths in the public evidence inventory are repository-relative.
     evidence = {k: metadata[k] for k in ('started_utc', 'finished_utc', 'versions', 'sources_sha256',
                                         'library_sha256', 'inputs_unchanged', 'comparisons', 'failed_checks')}
@@ -146,7 +137,7 @@ def publish(output, metadata):
                                  for name, digest in metadata['inputs_sha256'].items()}
     evidence['command'] = '.venv/bin/python analysis/main_study/evolution.py --output analysis/reports/evolution-rerun --publish-docs'
     dump(target / 'EVIDENCE.json', evidence)
-    (target / 'REPRODUCE.md').write_text('# Reproduce the research document\n\n```sh\n' + evidence['command'] + '\n```\n\n'
+    (target / 'REPRODUCE.md').write_text('# Reproduce the research notes\n\n```sh\n' + evidence['command'] + '\n```\n\n'
         'Use a new output folder and the two training batches described in README.md. '
         '`EVIDENCE.json` contains input, analysis-code and inspected-library hashes, package versions and audit totals. '
         'The full local execution also retains exact source copies and detailed per-run tables.\n')

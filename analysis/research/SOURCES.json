@@ -1,0 +1,14 @@
+{
+  "source_tables": {
+    "analysis/reports/evolution-20261214-notes-release/condition-summary.csv": "b853c96f58a9fc6c370dd582c2421b6f3d14b95a918afa9554cf379e8fecff0f",
+    "analysis/reports/evolution-20261214-notes-release/runs.csv": "dcd2ea4a0b1ba6e1293eef5defb4f057e5824f60ce91ac735e945a52c599ff29",
+    "analysis/reports/evolution-20261214-notes-release/champions.csv": "af6681c2a561d1f1f9f6dfeee9343ac14db2c5b49d2463d720c1d8409d0cdfc1",
+    "analysis/reports/evolution-20261214-notes-release/parent-outcomes.csv": "921b54e49754fa68ffa605346a302f39662f6dbc94ee518745319fe12fac6dbb",
+    "analysis/reports/evolution-20261214-notes-release/paired-differences.csv": "cc60ec36e94fe01423da987b4412c163eb93245ec3f83923abba65068bc411d0",
+    "analysis/reports/evolution-20261214-notes-release/pace.csv": "c42f0501348381ca14f22831d87932e9992647d06652d05bee7dc2fe5b200e57",
+    "analysis/reports/evolution-20261214-notes-release/checks.json": "60e31b4fec2857f2f0fa317afe8f9321f75ed790088b44adfa873a101520cba5"
+  },
+  "generator_sha256": "2b9bd77e01ed73541a04cb262b5445877ec2d21da21befd697dd4d867b742bce",
+  "status": "research notes",
+  "inputs_unchanged": true
+}

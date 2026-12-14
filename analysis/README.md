@@ -2,14 +2,14 @@
 
 The [main study analysis plan](ANALYSIS_PLAN.md) starts with the population, then examines species, controller structure, the fixed-topology comparison and circuit transfer.
 
-The latest [research analysis](research/README.md), dated 14 December, adds the five conservative Spielberg runs. It covers reproduction, parent outcomes, species, effective topology and champion/population pace, with six block reports and a LaTeX article. The original population findings remain part of the evidence; the conservative condition is a later exploratory comparison.
+The current [research notes](research/README.md), dated 14 December, add the five conservative Spielberg runs. They explain reproduction, parent outcomes, species, effective topology and champion/population pace, with figures, PDF and LaTeX source. The original population findings remain part of the evidence; the conservative condition is a later exploratory comparison. The [recordings release](../outputs/README.md) provides the original output folders needed to reproduce the calculations.
 
 ```sh
 .venv/bin/python -m unittest tests.test_evolution_analysis tests.test_population_analysis
 .venv/bin/python analysis/main_study/evolution.py --output analysis/reports/evolution-rerun
 ```
 
-The script saves input and source hashes, exact code copies, CSV tables, vector figures and one report per block. It starts no training or new simulator episodes. It loads only the trusted local champion pickles to inspect their effective networks. The individual recordings remain in `outputs/` and are excluded from Git.
+The script saves input and source hashes, exact code copies, CSV tables, vector figures and research notes. It starts no training or new simulator episodes. It loads only the trusted local champion pickles to inspect their effective networks. Individual recordings restore into `outputs/` from the release downloads; they are not stored as Git blobs.
 
 For a readable account of the four completed population-analysis blocks, see the [population synthesis and meeting notes](RESULTS_SYNTHESIS.md). It explains record consistency, completion/progress, fitness/rewards and failure modes, with a short speaking version and likely questions.
 

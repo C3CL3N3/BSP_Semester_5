@@ -6,7 +6,7 @@ I started with an oval and a kinematic bicycle model. This Mac version uses a lo
 
 This branch uses the experimental conservative mutation profile in `neat.cfg`. The completed study's original profile is preserved in `configs/neat_reference.cfg`. See the [evolution experiment notes](analysis/evolution/README.md) for the changes, validation and comparison commands.
 
-The [research analysis](analysis/research/README.md) contains the current findings and LaTeX article. The five-seed conservative Spielberg follow-up is complete. It improves offspring completion in several seeds, but one seed never solves the circuit, so I keep it as an exploratory condition.
+The [research notes](analysis/research/README.md) contain the current explanation, figures, PDF and LaTeX source. The five-seed conservative Spielberg follow-up is complete. It improves offspring completion in several seeds, but one seed never solves the circuit, so I keep it as an exploratory condition. The [recorded outputs](outputs/README.md) are available through the repository's data release.
 
 To prepare another five-seed conservative Spielberg queue without starting it:
 
@@ -32,7 +32,7 @@ For the exact dependency snapshot tested on the development Mac, use `python -m 
 
 On Debian/Ubuntu, you may need `python3-venv` to create the environment. For normal training, run `python train.py`. That uses the full limits below. The short command above is a smoke run, not enough training to establish learning performance.
 
-Training recordings and generated reports are kept locally and excluded from Git. New runs go inside `outputs/`, named by track, vehicle model, seed and UTC time, for example `technical-dynamic-s42-20261110-143205-123456Z`. Add `--name grip-study` to prefix an experiment label. `--output PATH` still selects an exact new folder. Existing runs are never renamed or overwritten.
+Training recordings stay outside Git history and are shared through the [recordings release](outputs/README.md). Generated scratch reports remain local. New runs go inside `outputs/`, named by track, vehicle model, seed and UTC time, for example `technical-dynamic-s42-20261110-143205-123456Z`. Add `--name grip-study` to prefix an experiment label. `--output PATH` still selects an exact new folder. Existing runs are never renamed or overwritten.
 
 ```sh
 python baseline.py

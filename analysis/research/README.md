@@ -1,51 +1,40 @@
-# Research analysis
+# Research notes
 
-14 December 2026. Start with [FINDINGS.md](FINDINGS.md) for the written explanation or [RESEARCH_ANALYSIS.tex](RESEARCH_ANALYSIS.tex) for the article source. The document uses first-person methods, with observations separated from possible explanations.
+The current analysis is in [FINDINGS.md](FINDINGS.md). The same notes are available as [PDF](RESEARCH_NOTES.pdf) and [LaTeX source](RESEARCH_NOTES.tex).
 
-The original study has twenty runs: five full-NEAT seeds on each of Spielberg, Monza and Budapest, plus five fixed-topology Spielberg seeds. The exploratory follow-up adds five conservative Spielberg seeds. Every run reached 350 generations and 17,500 evaluations. Conservative seed 44 finished training without solving the circuit; it stays in the comparisons.
+The notes explain population improvement, reproduction, species, effective topology and pace across the twenty original study runs and five conservative Spielberg runs. Figures retain seed-level outcomes, including the failed conservative seed 44. Tables distinguish all-time selected champions from successful members of the final population.
 
-The main result is a trade-off. On Spielberg, the median last-twenty-generation population completion increases from 12.1% to 29.9% under conservative evolution. The new-offspring median increases from 4.46% to 26.98%. But all conservative runs stay in one species and one never succeeds. Fixed topology remains competitive, with a faster champion in four of five original matched pairs.
+The original polished article is kept locally rather than in this branch's current files. Earlier commits still contain the previously published version.
 
-## Read the evidence
+## Recordings
 
-The [report index](FINDINGS.md#reports) links six analysis blocks. They cover input checks, reproduction, species, fixed versus evolved topology, effective networks and pace. Each explains the calculation, why I used it, the results and what cannot be concluded. [REPRODUCE.md](REPRODUCE.md) identifies the command; [EVIDENCE.json](EVIDENCE.json) records the source and input hashes. The full local execution is in `analysis/reports/evolution-20261214-final/`.
+The [outputs index](../../outputs/README.md) links the recording downloads and restoration command. The GitHub release contains the original training and transfer folders; the large files are separate release assets. This folder keeps the compact comparison tables and figures used by the notes.
 
-The original population reports, synthesis, meeting prompts and evolution notes were reviewed for clear wording. Original numerical results remain separate from the later conservative comparison. The first-look and one-seed development reports are historical checks; they do not replace the five-seed results.
+## Reproduce the analysis
 
-Only the article, block reports, their selected figures, compact result tables and reproducible analysis code are committed. PNG previews make the reports readable on GitHub; vector PDFs keep the article figures sharp. Raw training data, the full per-run graph gallery, scratch exports, ZIP packaging and LaTeX build products stay outside Git. This document folder can be read independently of the recordings.
-
-## Reproduce
-
-Run from the repository root:
+From the project root:
 
 ```sh
 .venv/bin/python -m unittest tests.test_evolution_analysis tests.test_population_analysis
-.venv/bin/python analysis/main_study/evolution.py --output analysis/reports/evolution-rerun
+.venv/bin/python analysis/main_study/evolution.py --output analysis/reports/notes-rerun --publish-docs
 ```
 
-The defaults expect the original batch at `outputs/study-20261126-053354-965748Z` and the follow-up at `outputs/conservative-spielberg-20261210-125759-626255Z`. Use `--study` and `--conservative` if the folders are elsewhere. Choose a new output directory. This reads saved data and trusted champion genomes; it does not train or simulate new episodes.
+The inputs default to `outputs/study-20261126-053354-965748Z` and `outputs/conservative-spielberg-20261210-125759-626255Z`. Use `--study` and `--conservative` if needed. The output folder must be new.
 
-Each execution saves numerical tables, PNG/PDF figures, a graph for every selected controller, six reports, the LaTeX source, software versions and input/code hashes. Input hashes are checked again at the end. Failed episodes have no completed-race lap time. The independent repeats remain the five seeds per condition.
+The script recalculates the checked tables, generates figures and writes the notes. It starts no training or new simulator episodes. Each execution retains exact code copies, input hashes, package versions and its log. `--publish-docs` refreshes this folder locally; it does not push to GitHub. [EVIDENCE.json](EVIDENCE.json) records the inputs and code behind the published calculations.
 
-To refresh this compact document folder after a reviewed execution, add `--publish-docs` to the analysis command. That copies the report, article, small summary tables and selected figures. It does not publish to GitHub.
-
-## Compile the article
-
-From this folder, run:
+The notes can also be regenerated from the compact checked tables:
 
 ```sh
-pdflatex RESEARCH_ANALYSIS.tex
-pdflatex RESEARCH_ANALYSIS.tex
+.venv/bin/python analysis/main_study/research_notes.py --overwrite
 ```
 
-Or upload the article and its `figures/` folder to a LaTeX editor. The bibliography is included in the source; no bibliography processor or shell escape is needed. The generated article PDF and auxiliary files are ignored.
+## Compile and check
 
-The figures are vector PDFs, so they remain sharp when enlarged. The larger local report also contains all seed curves, all twenty-five network diagrams, parent-outcome tables and successful-versus-failed population size comparisons.
-
-The saved document checker verifies links, source hashes and the compact table summaries:
+Run `pdflatex RESEARCH_NOTES.tex` twice from this folder, or upload the source and `figures/` to a LaTeX editor. The saved PDF is a reading copy; `.log` and auxiliary build files remain ignored.
 
 ```sh
 .venv/bin/python analysis/main_study/check_document.py
 ```
 
-To compile and render for layout review as well, pass `--compiler /path/to/tectonic`. This optional check also needs the system Poppler tools. It writes its checks and page images in a separate `outputs/document-verification/` folder. These tools are not training dependencies.
+For compilation and rendered-page checks as well, pass `--compiler /path/to/tectonic`. This optional step needs Poppler and writes its verification files under `outputs/document-verification/`. Neither tool is needed for training.

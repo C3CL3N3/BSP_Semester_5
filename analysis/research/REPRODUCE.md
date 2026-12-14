@@ -1,4 +1,4 @@
-# Reproduce the research document
+# Reproduce the research notes
 
 ```sh
 .venv/bin/python analysis/main_study/evolution.py --output analysis/reports/evolution-rerun --publish-docs

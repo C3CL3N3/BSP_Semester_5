@@ -29,9 +29,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--folder', type=Path, default=ROOT / 'analysis/research')
     parser.add_argument('--compiler', type=Path)
+    parser.add_argument('--previous', type=Path, help='Require unchanged compact numerical tables from an earlier execution')
     args = parser.parse_args()
     folder = args.folder.resolve()
-    source = folder / 'RESEARCH_ANALYSIS.tex'
+    source = folder / 'RESEARCH_NOTES.tex'
     text = source.read_text()
     assert '@@' not in text and '\u2014' not in text
     stack = []
@@ -48,12 +49,17 @@ def main():
         assert depth >= 0
     assert depth == 0
     for name in re.findall(r'\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}', text):
-        assert (folder / 'figures' / name).read_bytes().startswith(b'%PDF')
+        path = folder / name
+        if not path.exists():
+            path = folder / 'figures' / name
+        assert path.read_bytes().startswith(b'%PDF')
     for path in folder.rglob('*.md'):
         for link in re.findall(r'\]\(([^)]+)\)', path.read_text()):
             if link.startswith(('https:', 'http:', '#')):
                 continue
             target = link.split('#')[0]
+            if args.compiler and (path.parent / target).resolve() == source.with_suffix('.pdf'):
+                continue  # This is the output about to be compiled below.
             assert (path.parent / target).exists(), (path, target)
     evidence = json.loads((folder / 'EVIDENCE.json').read_text())
     assert evidence['failed_checks'] == 0 and evidence['inputs_unchanged'] is True
@@ -75,6 +81,10 @@ def main():
     failed = [r for r in champions if r['completed'] == 'False']
     assert len(failed) == 1 and failed[0]['condition'] == 'conservative' and failed[0]['seed'] == '44'
     assert not failed[0]['mean_lap_s'] and not failed[0]['best_lap_s']
+    if args.previous:
+        for name in ('runs.csv', 'champions.csv', 'pace.csv', 'condition-summary.csv',
+                     'parent-outcomes.csv', 'paired-differences.csv', 'direct-edge-similarity.csv'):
+            assert rows(folder / name) == rows(args.previous / name), f'Numerical table changed: {name}'
     output = ROOT / 'outputs/document-verification' / datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%fZ')
     output.mkdir(parents=True, exist_ok=False)
     result = dict(status='passed', checked_utc=datetime.now(timezone.utc).isoformat(),

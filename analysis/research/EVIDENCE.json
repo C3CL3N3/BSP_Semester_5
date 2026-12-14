@@ -1,6 +1,6 @@
 {
-  "started_utc": "2026-12-14T15:24:39.281813+00:00",
-  "finished_utc": "2026-12-14T15:25:09.267287+00:00",
+  "started_utc": "2026-12-14T20:07:20.999903+00:00",
+  "finished_utc": "2026-12-14T20:07:51.015261+00:00",
   "versions": {
     "python": "3.14.7",
     "neat-python": "2.0.0",
@@ -10,10 +10,12 @@
     "pygame-ce": "2.5.8"
   },
   "sources_sha256": {
-    "analysis/main_study/evolution.py": "278fd9c1317b5abae916d345e693c4489b0df5ff7e797b126281dfac15137ea1",
+    "analysis/main_study/evolution.py": "5ab6cf02c69c017587f9be8ec913b986310f44a4b50028b2bbfb9c295bf8484f",
     "analysis/main_study/evolution_data.py": "a1569fd6b41746e154ca94b13121436a1efa61a2c71696dc24609f95ea8ce5e2",
     "analysis/main_study/evolution_plots.py": "10d9547fd3c19959b12f234f62799a133d9e364028a06922d3d0623b13a656ca",
-    "analysis/main_study/evolution_reports.py": "2816fad08b0e3aee80f12918b10b8f5c8f70919ab808492c3d6f47c1e5d1d7e4",
+    "analysis/main_study/evolution_reports.py": "83c81308b107fbb114cade79a2fa2d526aaf963d6a61a73c4268bf00ef6f9ebf",
+    "analysis/main_study/research_notes.py": "2b9bd77e01ed73541a04cb262b5445877ec2d21da21befd697dd4d867b742bce",
+    "analysis/main_study/check_document.py": "455cdf2a72237c6a2455fd90f6ca39fc27d147e0354779af13de9d7f9d4b90ab",
     "analysis/main_study/population_data.py": "97938c8b074cc4fcc6fe86e789f8417981574192bc53ee25f7018f2fd12dbfdd",
     "analysis/first_look/first_look.py": "ff2155eda9abf36b2c7f8f7119af7b0feb09e8e39143177a5cc9b9188c75bdf0",
     "analysis/study.py": "d071bdb927f2d58756552922eb69df71a96c252d42c15075f552fab270955a7b",

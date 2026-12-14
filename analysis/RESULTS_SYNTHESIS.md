@@ -24,7 +24,7 @@ These are different endpoint summaries. The last-twenty-generation values averag
 
 **What do the topology and failure comparisons show?** I rebuilt the actual feed-forward networks, separating stored genes from evaluated nodes and links. The failed conservative seed 44 has one effective hidden node and 24 evaluated links, a size that overlaps successful networks. For other failed members, only size and outcome records are available. I cannot reconstruct an arbitrary failed genome or identify a critical missing edge from counts alone.
 
-The [research document](research/README.md) contains the six new reports, graphs and LaTeX source. It includes best, median and worst times across successful champions, within each champion's three laps, and among successful members of the final population. Those are three separate comparisons. The new conservative champions have not been tested for transfer.
+The [research notes](research/README.md) contain the current explanation, graphs, PDF and LaTeX source. They include best, median and worst times across successful champions, within each champion's three laps, and among successful members of the final population. Those are three separate comparisons. The new conservative champions have not been tested for transfer.
 
 ## Original population findings, reviewed
 
