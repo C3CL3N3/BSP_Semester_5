@@ -159,7 +159,7 @@ def main(argv=None):
     figure('champion-topologies', 'Effective networks ranked by successful champion mean lap within each Spielberg condition. With four conservative successes, the middle-ranked example is the lower-middle actual controller. Blue/red edges show weight sign; unused inputs are omitted.')
 
     heading('best / median / worst time - three different questions')
-    paragraph('1) Across the selected champions from different seeds. Use mean of the three laps for each champion first, then compare those means:')
+    paragraph('1) Across selected champions from different seeds: each controller contributes its mean of three laps, and the table compares these means.')
     table(['condition', 'solved', 'best s', 'median s', 'worst s'],
           [[r['track'] + ' ' + r['condition'], r['successful_champions'] + '/' + r['seeds'],
             number(r['lap_best_s']), number(r['lap_median_s']), number(r['lap_worst_s'])] for r in summaries])
@@ -196,7 +196,7 @@ def main(argv=None):
             'new data: outputs/conservative-spielberg-20261210-125759-626255Z',
             'full analysis: analysis/main_study/evolution.py; EVIDENCE.json identifies the published execution, with detailed per-run exports under analysis/reports/',
             'methods/code checks, file hashes and exact source copies are saved with that execution. No new training or simulator episodes were needed for this draft.',
-            'NEAT rules checked against the installed neat-python 2.0.0 source. The draft keeps the same results; only presentation changed.')
+            'NEAT reproduction rules were checked against the installed neat-python 2.0.0 source.')
 
     markdown = ['# analysis notes - draft', '']
     tex = [r'\documentclass[11pt,a4paper]{article}', r'\usepackage[margin=24mm]{geometry}',
