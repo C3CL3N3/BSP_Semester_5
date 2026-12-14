@@ -11,7 +11,7 @@ From the project root:
 .venv/bin/python analysis/main_study/population.py outputs/study-20261126-053354-965748Z --output analysis/reports/my-population-analysis
 ```
 
-The output directory must be new. A previous report is never overwritten. The completed reviewed population reports are linked from the [analysis README](../README.md).
+The output directory must be new. A previous report is never overwritten. The [analysis README](../README.md) gives the reproduction command and explains the locally generated population reports. The [published research notes](../research/README.md) contain the current figures and comparison tables.
 
 ## How the code works
 

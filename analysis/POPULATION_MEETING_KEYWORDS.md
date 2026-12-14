@@ -1,5 +1,7 @@
 # Population analysis meeting keywords
 
+The current figures and checked tables are in the [research notes](research/README.md). Paths under `analysis/reports/` below refer to locally generated reports, which are not committed. The population-stage command in the [analysis code guide](main_study/README.md#run-the-population-stage) regenerates those reports in a new folder. Original training and transfer recordings are available from the [outputs index](../outputs/README.md).
+
 14 December 2026. Quick prompts for the original population study and conservative follow-up.
 
 ## New findings to explain first
@@ -92,10 +94,10 @@ Say: “The type of failure changed during learning. I can describe that shift, 
 
 | Open this figure | Point to explain |
 | --- | --- |
-| [Completion curves](reports/main-study-20261203-population/02-completion-and-progress/completion.png) | Five seed curves; black pointwise median; success remains a minority |
-| [Progress curves](reports/main-study-20261203-population/02-completion-and-progress/progress.png) | Population centre stays far below the three-lap target |
-| [Fitness panels](reports/main-study-20261203-population/03-fitness-and-rewards/fitness-by-seed.png) | Best, mean and median differ; shaded band is within-population quartiles |
-| [Final outcome bars](reports/main-study-20261203-population/04-failure-modes/final-outcomes-by-seed.png) | Off-track and stalled outcomes remain common; all seeds visible |
+| Completion curves (`reports/main-study-20261203-population/02-completion-and-progress/completion.png`) | Five seed curves; black pointwise median; success remains a minority |
+| Progress curves (`reports/main-study-20261203-population/02-completion-and-progress/progress.png`) | Population centre stays far below the three-lap target |
+| Fitness panels (`reports/main-study-20261203-population/03-fitness-and-rewards/fitness-by-seed.png`) | Best, mean and median differ; shaded band is within-population quartiles |
+| Final outcome bars (`reports/main-study-20261203-population/04-failure-modes/final-outcomes-by-seed.png`) | Off-track and stalled outcomes remain common; all seeds visible |
 
 ## Interpretation reminders
 

@@ -1,5 +1,7 @@
 # Studying training outputs
 
+The current figures and checked tables are in the [research notes](research/README.md). Paths under `analysis/reports/` below refer to locally generated reports, which are not committed. The population-stage command in the [analysis code guide](main_study/README.md#run-the-population-stage) regenerates those reports in a new folder. Original training and transfer recordings are available from the [outputs index](../outputs/README.md).
+
 The [main study analysis plan](ANALYSIS_PLAN.md) starts with the population, then examines species, controller structure, the fixed-topology comparison and circuit transfer.
 
 The current [research notes](research/README.md), dated 14 December, add the five conservative Spielberg runs. They explain reproduction, parent outcomes, species, effective topology and champion/population pace, with figures, PDF and LaTeX source. The original population findings remain part of the evidence; the conservative condition is a later exploratory comparison. The [recordings release](../outputs/README.md) provides the original output folders needed to reproduce the calculations.
@@ -15,20 +17,20 @@ For a readable account of the four completed population-analysis blocks, see the
 
 The separate [meeting keyword sheet](POPULATION_MEETING_KEYWORDS.md) provides short prompts, key numbers and figure links to keep open during the discussion.
 
-I use this folder to inspect the population records after training. The script reads JSON and settings, exports CSV tables and draws figures. It does not run the simulator, load pickle genomes or modify the training folders.
+I use `analysis/study.py` to inspect population records after training. It reads JSON and settings, exports CSV tables and draws figures. It does not run the simulator, load pickle genomes or modify the training folders. The separate network analysis described above reads saved champion genomes.
 
 Run these commands from the project root, with the same virtual environment used for training. No additional packages are needed.
 
 ## Completed population analysis
 
-The [population report](reports/main-study-20261203-population/REPORT.md), completed on 3 December 2026, links four documented blocks:
+The population report (`reports/main-study-20261203-population/REPORT.md`), completed on 3 December 2026, links four documented blocks:
 
 1. Reconciliation of all individual records with the generation, species and champion summaries.
 2. Population completion, partial progress and first-success events.
 3. Population fitness distributions, reward contributions and conditional successful pace.
 4. Failure modes over training and at the final generation.
 
-Each block has its own report, tables and figures where useful. The [code guide](main_study/README.md) explains what each function does and why. The [execution record](reports/main-study-20261203-population/REPRODUCE.md) contains the exact command, code copies, input hashes and software versions. Source training files were not changed.
+Each block has its own report, tables and figures where useful. The [code guide](main_study/README.md) explains what each function does and why. The execution record (`reports/main-study-20261203-population/REPRODUCE.md`) contains the exact command, code copies, input hashes and software versions. Source training files were not changed.
 
 Reproduce the population stage into a new folder:
 
@@ -345,7 +347,7 @@ For a single live demonstration using a frozen target, the existing transfer com
 
 ## Wheel-slip model and speed reward update (13 November 2026)
 
-New root-config training uses `dynamic_slip`. Saved older runs retain their original model, input scales and objective. The force model and parameter assumptions are explained in [PHYSICS_UPGRADE.md](../docs/PHYSICS_UPGRADE.md).
+New root-config training uses `dynamic_slip`. Saved older runs retain their original model, input scales and objective. The force model and parameter assumptions are explained in [physics implementation](../physics/slip_dynamics.py).
 
 New-model trajectories also contain `front_wheel_speed_rad_s`, `rear_wheel_speed_rad_s` (axle wheel angular velocities in rad/s) and `longitudinal_accel_m_s2` (body-axis force acceleration used for the next substep's quasi-static front/rear load transfer). These are internal state recordings, not extra neural-network inputs. Wheel radius is saved in the vehicle settings. Initial rolling wheel speed is vehicle speed divided by radius; wheelspin/locking changes that relationship while driving.
 
@@ -363,7 +365,7 @@ Follow-camera smoothing changes only the view. The car still follows the recorde
 
 Follow replay also includes a generic Formula-style car and a numeric speed display. These do not change the collision shape or simulation data. Static/overview plots retain the simple car marker. Rendering does not consume the evolution random generator.
 
-The close view has continuous red/white kerbs and world-anchored road texture. Its camera uses recorded speed changes to ease slightly out under acceleration and in under braking, bounded to -6% / +7.5% of the base span. V or `--plain-camera` disables that adjustment and the kerb-only blur for a fixed-zoom comparison. Blur stops when paused or finished. The car, road outline, minimap and HUD remain sharp. The decorative kerbs do not extend the legal road boundary. See [rendering notes](../docs/REPLAY_RENDERING.md) for the design and sources. No recorded data or evolution randomness is changed.
+The close view has continuous red/white kerbs and world-anchored road texture. Its camera uses recorded speed changes to ease slightly out under acceleration and in under braking, bounded to -6% / +7.5% of the base span. V or `--plain-camera` disables that adjustment and the kerb-only blur for a fixed-zoom comparison. Blur stops when paused or finished. The car, road outline, minimap and HUD remain sharp. The decorative kerbs do not extend the legal road boundary. See [replay graphics](../replay_effects.py) for the design and sources. No recorded data or evolution randomness is changed.
 
 ## Recording reliability
 

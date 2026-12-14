@@ -4,8 +4,6 @@ The current analysis is in [FINDINGS.md](FINDINGS.md). The same notes are availa
 
 The notes explain population improvement, reproduction, species, effective topology and pace across the twenty original study runs and five conservative Spielberg runs. Figures retain seed-level outcomes, including the failed conservative seed 44. Tables distinguish all-time selected champions from successful members of the final population.
 
-The original polished article is kept locally rather than in this branch's current files. Earlier commits still contain the previously published version.
-
 ## Recordings
 
 The [outputs index](../../outputs/README.md) links the recording downloads and restoration command. The GitHub release contains the original training and transfer folders; the large files are separate release assets. This folder keeps the compact comparison tables and figures used by the notes.

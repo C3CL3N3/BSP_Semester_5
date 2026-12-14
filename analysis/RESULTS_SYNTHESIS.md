@@ -1,5 +1,7 @@
 # Population analysis synthesis
 
+The current figures and checked tables are in the [research notes](research/README.md). Paths under `analysis/reports/` below refer to locally generated reports, which are not committed. The population-stage command in the [analysis code guide](main_study/README.md#run-the-population-stage) regenerates those reports in a new folder. Original training and transfer recordings are available from the [outputs index](../outputs/README.md).
+
 Updated 14 December 2026. The original population findings and the later conservative follow-up are kept separate below.
 
 ## What the new analysis adds
@@ -62,7 +64,7 @@ Before interpreting learning, I reconciled the individual evaluation rows with t
 
 No inconsistencies were found in those checks. This supports using the saved records for the population analysis. It verifies the consistency of the measurements and their summaries; it does not validate the realism of the physics or establish that the reward is optimal.
 
-**What I can say:** the population findings are based on complete, reconciled records. [Block 1 report](reports/main-study-20261203-population/01-record-audit/REPORT.md).
+**What I can say:** the population findings are based on complete, reconciled records. Block 1 report (`reports/main-study-20261203-population/01-record-audit/REPORT.md`).
 
 ## Block 2 Successful driving remained a minority outcome
 
@@ -100,7 +102,7 @@ Completion fluctuates between generations. To check whether the final generation
 
 The window changes the precise percentages, especially on Budapest, but still shows minority success. It is an exploratory summary of recent populations, not a convergence test or a set of additional independent repeats.
 
-**What I can say:** evolution discovered successful individuals, while broad population competence remained limited. [Block 2 report](reports/main-study-20261203-population/02-completion-and-progress/REPORT.md).
+**What I can say:** evolution discovered successful individuals, while broad population competence remained limited. Block 2 report (`reports/main-study-20261203-population/02-completion-and-progress/REPORT.md`).
 
 ## Block 3 The best individuals were far ahead of the population centre
 
@@ -133,7 +135,7 @@ Completing the task does not imply matching the selected champion's speed. For e
 
 Population pace summaries include only individuals that completed the full task and retain the successful count. Failed-attempt duration is not a lap time. The reported mean lap times include the standing-start lap, and comparisons stay within the same circuit.
 
-**What I can say:** the best individuals and the population centre have very different performance. Mean fitness alone would hide part of that gap. [Block 3 report](reports/main-study-20261203-population/03-fitness-and-rewards/REPORT.md).
+**What I can say:** the best individuals and the population centre have very different performance. Mean fitness alone would hide part of that gap. Block 3 report (`reports/main-study-20261203-population/03-fitness-and-rewards/REPORT.md`).
 
 ## Block 4 The kind of failure changed during evolution
 
@@ -152,7 +154,7 @@ The pattern supports a shift away from widespread initial inactivity towards dri
 
 The terminal reason identifies how an episode ended. It does not show whether an off-track departure was caused by steering, braking, excessive speed or a grip limitation. Full trajectories were not saved for every population member, so this block cannot map every failure to a corner or reconstruct its physical cause.
 
-**What I can say:** the failure profile changed during learning, with road departure becoming a common terminal outcome. The causes still need investigation. [Block 4 report](reports/main-study-20261203-population/04-failure-modes/REPORT.md).
+**What I can say:** the failure profile changed during learning, with road departure becoming a common terminal outcome. The causes still need investigation. Block 4 report (`reports/main-study-20261203-population/04-failure-modes/REPORT.md`).
 
 ## What the population analysis establishes
 
@@ -164,10 +166,10 @@ The original population records alone cannot attribute that pattern to a particu
 
 ## How to explain the figures
 
-1. Open the [completion curves](reports/main-study-20261203-population/02-completion-and-progress/completion.png). Each coloured curve is one seed; the black line is their pointwise median. It describes current-population completion rather than cumulative success over the whole run.
-2. Use the [progress curves](reports/main-study-20261203-population/02-completion-and-progress/progress.png) to show how the population centre changes. The vertical scale refers to the three-lap distance. A low value can coexist with a successful champion.
-3. Show the [fitness panels](reports/main-study-20261203-population/03-fitness-and-rewards/fitness-by-seed.png). Each panel is one run. The shaded band contains the middle half of that population's scores; it is not a confidence interval across seeds.
-4. Finish with the [final outcome bars](reports/main-study-20261203-population/04-failure-modes/final-outcomes-by-seed.png). They show the outcome composition for every seed, making the unsuccessful majority and the variation between runs visible.
+1. Open the completion curves (`reports/main-study-20261203-population/02-completion-and-progress/completion.png`). Each coloured curve is one seed; the black line is their pointwise median. It describes current-population completion rather than cumulative success over the whole run.
+2. Use the progress curves (`reports/main-study-20261203-population/02-completion-and-progress/progress.png`) to show how the population centre changes. The vertical scale refers to the three-lap distance. A low value can coexist with a successful champion.
+3. Show the fitness panels (`reports/main-study-20261203-population/03-fitness-and-rewards/fitness-by-seed.png`). Each panel is one run. The shaded band contains the middle half of that population's scores; it is not a confidence interval across seeds.
+4. Finish with the final outcome bars (`reports/main-study-20261203-population/04-failure-modes/final-outcomes-by-seed.png`). They show the outcome composition for every seed, making the unsuccessful majority and the variation between runs visible.
 
 ## A short version to say in the meeting
 
@@ -205,6 +207,6 @@ Five seeds per condition. Population members, repeated elites, neighbouring gene
 
 ## Evidence and next step
 
-The [population report index](reports/main-study-20261203-population/REPORT.md) links the four detailed blocks. The [reproducibility record](reports/main-study-20261203-population/REPRODUCE.md) retains the exact command, code copies, software versions and input hashes. The [code guide](main_study/README.md) explains what the calculations do and why. Reviewed executions produced identical derived numerical tables, and the training recordings were left unchanged.
+The population report index (`reports/main-study-20261203-population/REPORT.md`) links the four detailed blocks. The reproducibility record (`reports/main-study-20261203-population/REPRODUCE.md`) retains the exact command, code copies, software versions and input hashes. The [code guide](main_study/README.md) explains what the calculations do and why. Reviewed executions produced identical derived numerical tables, and the training recordings were left unchanged.
 
 Reproduction, species, effective topology and pace are covered by the [December 14 research analysis](research/README.md). The remaining original-study work is the geometric and spatial interpretation of the completed transfer tests. Testing transfer of the conservative controllers would be a separate follow-up.

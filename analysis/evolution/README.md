@@ -75,7 +75,7 @@ The 8 December check finished all 48 child episodes. All three source-parent rec
 
 The conservative profile had higher median progress and fitness for each of the three parents, but completion was lower for seed 42. The result supports further testing of behaviour preservation; it is not a universal improvement. The totals combine related children from three selected parents and are not independent training-seed success estimates.
 
-The [diagnostic report](../../outputs/evolution-inheritance-20261208/REPORT.md), individual CSV records and exact profiles remain in the separate output folder.
+The diagnostic report (`../../outputs/evolution-inheritance-20261208/REPORT.md`), individual CSV records and exact profiles remain in the separate output folder. That folder is included in the [recordings release](../../outputs/README.md).
 
 ## Seed 42 training check
 
