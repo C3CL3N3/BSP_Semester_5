@@ -47,4 +47,4 @@ The script hashes inputs again after calculation and figure export. If an input 
 
 Earlier executions are retained under `analysis/reports/.previous/`, each with its own code copies and command. The reviewed execution adds clearer figure labels, stronger before/after input checking and more concrete interpretation. Successive derived numerical tables are checked against the preceding execution.
 
-Species/diversity, detailed effective topology, the paired algorithm comparison and spatial transfer interpretation remain later blocks in the [analysis plan](../ANALYSIS_PLAN.md).
+The [December 14 research analysis](../research/README.md) now adds reproduction, species, effective topology, the paired algorithm comparison and pace. `evolution_data.py` reads and checks each run, `evolution_plots.py` draws the figures, `evolution_reports.py` writes the block reports and article, and `evolution.py` records the execution and optionally refreshes the curated document folder. The detailed geometric and spatial interpretation of transfer remains unfinished.

@@ -2,6 +2,8 @@
 
 Updated 1 December 2026.
 
+Progress update, 14 December: the original four population blocks have been reviewed. The [research analysis](research/README.md) now adds species, reproduction, effective controller graphs, the paired fixed-topology comparison and pace summaries. It includes a separate exploratory five-seed conservative Spielberg follow-up. All 25 training runs reached their evaluation budgets, but conservative seed 44 never solved the circuit. The remaining work is the geometric and spatial interpretation of the original transfer results and any separately planned conservative transfer tests. The future-tense sections below preserve the original analysis plan; they are not a claim that completed blocks are still pending.
+
 I will start with the population: did most individuals improve, or did evolution mainly produce a few good drivers? I will then examine species and controller structure, compare full NEAT with fixed topology, and test the frozen champions on the other circuits.
 
 The main training batch is finished. This plan develops the [experiment protocol](../EXPERIMENT_PROTOCOL.md) into a practical analysis order. The [first-look report](reports/first-look-study-20261126-053354-965748Z/REPORT.md) has already been inspected, so this is not a new preregistration. Additional summaries defined here will be labelled exploratory.
@@ -246,4 +248,4 @@ The final report will follow the same order as the work:
 3. Full NEAT versus the fixed direct architecture on Spielberg.
 4. Cross-circuit transfer, geometry and observed driving behaviour.
 
-The immediate next step is the population analysis and record reconciliation. Once the transfer reconstruction checks and manifest are ready, the frozen episodes can run alongside the remaining offline analysis. No additional training or hyperparameter search is needed to answer the current questions.
+The population, reproduction, species, topology and pace stages are now complete for the available records. The next unfinished stage is the circuit-geometry and spatial transfer analysis. No additional training is required to interpret the existing transfer batch. Any new transfer test for the conservative controllers must be labelled as a follow-up.

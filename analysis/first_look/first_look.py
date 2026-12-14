@@ -26,7 +26,7 @@ def number(value):
     return 'n/a' if value is None else f'{value:.2f}'
 
 
-def inspect(batch):
+def inspect(batch, include_fixed=True):
     manifest=read(batch/'manifest.json');queue=read(batch/'queue.json')
     rows=[];issues=[];source_hashes=set();version_sets=set();endpoints=[]
     if read(batch/'status.json').get('phase')!='complete':issues.append('Batch is not marked complete')
@@ -82,8 +82,10 @@ def inspect(batch):
         rows.append(row)
     if len(source_hashes)!=1 or None in source_hashes:issues.append('Runtime source identity differs across runs')
     if len(version_sets)!=1:issues.append('Dependency environments differ across runs')
-    if len(rows)!=len(manifest['tracks'])*len(manifest['seeds'])+len(manifest['seeds']):
-        issues.append('Run count differs from the planned full plus fixed design')
+    expected={(track,seed,'full') for track in manifest['tracks'] for seed in manifest['seeds']}
+    if include_fixed:expected.update(('spielberg',seed,'fixed') for seed in manifest['seeds'])
+    if {(r['track'],r['seed'],r['algorithm']) for r in rows}!=expected or len(rows)!=len(expected):
+        issues.append('Run conditions differ from the requested full/fixed design')
     return manifest,rows,issues,source_hashes,(max(e[1] for e in endpoints)-min(e[0] for e in endpoints))/3600
 
 

@@ -1,0 +1,2 @@
+# Normalise the compact published tables without changing upstream track data.
+analysis/research/*.csv text eol=lf

@@ -1,10 +1,36 @@
 # Population analysis synthesis
 
-Updated 8 December 2026. Based on the four population-analysis blocks completed on 3 December.
+Updated 14 December 2026. The original population findings and the later conservative follow-up are kept separate below.
+
+## What the new analysis adds
+
+I extended the population analysis to reproduction, species, effective network structure and pace, using the five conservative Spielberg runs uploaded after the original study. All 25 runs reached 350 generations and 17,500 evaluations. The combined records contain 437,500 evaluations and 8,750 complete populations.
+
+The conservative follow-up improves how often new individuals complete the task in several seeds, but it does not solve the exploration problem. Four of its five champions complete three laps. Seed 44 never completes even one lap, and all five populations stay in one species. A finished training job is therefore different from a solved driving task.
+
+| Spielberg measurement | Original full NEAT | Fixed topology | Conservative NEAT |
+| --- | ---: | ---: | ---: |
+| Successful selected champions | 5/5 | 5/5 | 4/5 |
+| Last-20-generation population completion, median across seeds | 12.1% | 16.6% | 29.9% |
+| Last-20-generation new-offspring completion, median across seeds | 4.46% | 9.35% | 26.98% |
+| Final population completion, median across seeds | 10% | 20% | 26% |
+| Successful champion mean lap, median | 271.35 s | 263.59 s | 232.38 s, among four successes |
+
+These are different endpoint summaries. The last-twenty-generation values average each run's final twenty populations, then take the median across five runs. The final-generation values use one population per run. Conditional lap times exclude failed attempts while keeping the success denominator visible.
+
+**Did the population gain knowledge?** The original search did find successful controllers and improve median progress. Its weakness was that most new individuals still failed. The conservative runs provide direct parent IDs, so I can check parent outcomes rather than infer an entire family tree from species. Offspring completion improves without extra elite copies, but successful parents still often produce failed children. Several mutation settings change together, so I cannot assign that difference to one operator.
+
+**Why was fixed topology competitive?** Its champion is faster in four of five original matched Spielberg pairs. Heading error, offset, rays and map lookahead already provide useful control information, and many successful controllers need no hidden nodes. Full NEAT starts with the same direct architecture. It did not lack access to that class; it followed a different search through weights and structures. The fixed champions all share a graph but have very different times, so topology alone cannot explain pace.
+
+**What do the topology and failure comparisons show?** I rebuilt the actual feed-forward networks, separating stored genes from evaluated nodes and links. The failed conservative seed 44 has one effective hidden node and 24 evaluated links, a size that overlaps successful networks. For other failed members, only size and outcome records are available. I cannot reconstruct an arbitrary failed genome or identify a critical missing edge from counts alone.
+
+The [research document](research/README.md) contains the six new reports, graphs and LaTeX source. It includes best, median and worst times across successful champions, within each champion's three laps, and among successful members of the final population. Those are three separate comparisons. The new conservative champions have not been tested for transfer.
+
+## Original population findings, reviewed
 
 The main finding is that evolution produced successful drivers early, while most evaluated individuals continued to fail. The centre of the population improved from its initial near-zero performance, but final-population completion remained between 8% and 28%. Fitness distributions show a large gap between the population centre and its best individuals. The dominant failure also changed: initially most individuals stalled, whereas final populations more often went off track.
 
-This answers the population question: **learning occurred, but successful driving remained concentrated in a minority of evaluated individuals.** The next analysis needs to explain how species and genetic diversity develop alongside that pattern.
+This establishes that learning occurred, but successful driving remained concentrated in a minority of evaluated individuals. The later reproduction and species analysis above now tests part of the explanation.
 
 ## The question and the data
 
@@ -134,7 +160,7 @@ Taken together, the four blocks show internally consistent records, early discov
 
 Low population completion does not by itself mean that evolution failed as an optimiser: it did find successful controllers. It does answer the broader population question by showing that competence was unevenly distributed. It also gives a reason to investigate why successful behaviour is not more widespread among the evaluated individuals.
 
-The current analysis cannot attribute that pattern to a particular mutation rate, selection rule or structural operator. It also does not establish that more generations would solve it. Those would be explanations or further experimental questions, rather than findings already demonstrated here.
+The original population records alone cannot attribute that pattern to a particular mutation rate, selection rule or structural operator. The conservative follow-up supports a change in offspring reliability, but still varies several settings together. Neither analysis establishes that more generations would solve the remaining failures.
 
 ## How to explain the figures
 
@@ -153,7 +179,7 @@ The current analysis cannot attribute that pattern to a particular mutation rate
 >
 > Failure modes changed as well. Initially most individuals stalled; by the end, about half of each population went off track on average. I can describe that shift, but the terminal records alone do not identify its physical cause.
 >
-> Next I will connect these population findings to species and genetic diversity, to understand how successful individuals are distributed and maintained during evolution.
+> I have now checked reproduction and species as well. Conservative mutation improves offspring completion in several seeds, with fewer retained elites, but every run stays in one species and one never solves the task. That shows a trade-off between preserving useful behaviour and finding a solution.
 
 ## Questions to be ready for
 
@@ -181,4 +207,4 @@ Five seeds per condition. Population members, repeated elites, neighbouring gene
 
 The [population report index](reports/main-study-20261203-population/REPORT.md) links the four detailed blocks. The [reproducibility record](reports/main-study-20261203-population/REPRODUCE.md) retains the exact command, code copies, software versions and input hashes. The [code guide](main_study/README.md) explains what the calculations do and why. Reviewed executions produced identical derived numerical tables, and the training recordings were left unchanged.
 
-The next population-analysis block is species and genetic diversity: species sizes and persistence, where successful members occur, and changes in genetic-distance summaries. These should be interpreted alongside the completion and fitness curves already analysed.
+Reproduction, species, effective topology and pace are covered by the [December 14 research analysis](research/README.md). The remaining original-study work is the geometric and spatial interpretation of the completed transfer tests. Testing transfer of the conservative controllers would be a separate follow-up.

@@ -6,6 +6,16 @@ I started with an oval and a kinematic bicycle model. This Mac version uses a lo
 
 This branch uses the experimental conservative mutation profile in `neat.cfg`. The completed study's original profile is preserved in `configs/neat_reference.cfg`. See the [evolution experiment notes](analysis/evolution/README.md) for the changes, validation and comparison commands.
 
+The [research analysis](analysis/research/README.md) contains the current findings and LaTeX article. The five-seed conservative Spielberg follow-up is complete. It improves offspring completion in several seeds, but one seed never solves the circuit, so I keep it as an exploratory condition.
+
+To prepare another five-seed conservative Spielberg queue without starting it:
+
+```sh
+python manage_runs.py --plan --tracks spielberg --seeds 42 43 44 45 46 --population 50 --generations 350 --hours 72 --full-only
+```
+
+Then use the printed `--start` command with `--workers 3`. The manager freezes the source and settings. This branch's `neat.cfg` supplies the conservative profile. Running `train.py` directly still uses the technical demonstration task in `config.json`.
+
 ## Setup and first run
 
 Use Python 3.11 or newer. Create a fresh environment on each machine:
@@ -155,7 +165,7 @@ Population JSON records are refreshed after each evaluated generation, including
 
 Topology counts describe stored genes, including genes disconnected from outputs, not just the effective network used during activation. Only each generation's evaluated best has its node IDs and enabled edges saved; other genomes have counts. Genetic distance uses NEAT's configured compatibility metric against that generation's best, not the final all-time champion. It is not a measure of driving-line similarity. All comparisons use the population before reproduction. Species size includes unevaluated members in partial generations, while species fitness summaries use evaluated members only. Species age is the current generation minus its creation generation.
 
-Final artifact saving, population plotting and champion reload checks happen after the training budget, so total command time can exceed it. Completing several runs with different seeds and equal evaluation budgets is still needed for a population study.
+Final artifact saving, population plotting and champion reload checks happen after the training budget, so total command time can exceed it. The completed study uses five seeds and equal evaluation budgets per condition.
 
 Trajectory colour runs from light yellow for slow segments to dark blue for fast segments. The display scale is 30 m/s, so faster values share the darkest colour. This does not limit physics. Min/max speed excludes the first lap. PNG exports default to 4400 × 3040 pixels.
 
@@ -177,7 +187,7 @@ Trajectory colour runs from light yellow for slow segments to dark blue for fast
 | `tools/import_f1tenth.py` | Convert a local F1TENTH centerline CSV into a separate track asset |
 | `tests/` | Physics, geometry, environment, training and replay checks |
 
-I use the baseline at a target speed of 12 m/s to check that the track is driveable. It is a conservative controller, so beating its time does not establish superiority over an optimised controller. To study learning properly, I still need several seeds, equal evaluation budgets and tests on unseen tracks. The earlier oval scores are not directly comparable: the track, physics and fitness have changed.
+I use the baseline at a target speed of 12 m/s to check that the track is driveable. Beating its time does not establish superiority over an optimised controller. The main study now has repeated seeds and frozen cross-circuit tests; the conservative follow-up has only been evaluated on its training circuit. Earlier oval scores are not directly comparable because the track, physics and fitness changed.
 
 ## Analyse completed runs
 

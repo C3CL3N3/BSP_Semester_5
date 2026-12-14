@@ -31,6 +31,25 @@ coverage.xml
 /benchmark.py
 /experiments/
 
+# Local handover packaging and superseded machine-time estimates
+/tools/conservative_spielberg/
+/tools/package_conservative.py
+/tools/verify_conservative_package.py
+/analysis/evolution/estimate_runtime.py
+
+# LaTeX build products; article source and selected vector figures stay tracked
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.toc
+/analysis/research/RESEARCH_ANALYSIS.pdf
+
 # Stray training artifacts, checkpoints and profiling outputs
 *.pkl
 *.pickle

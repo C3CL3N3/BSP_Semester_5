@@ -1,6 +1,24 @@
 # Population analysis meeting keywords
 
-8 December 2026. Quick prompts for discussing the four completed population-analysis blocks.
+14 December 2026. Quick prompts for the original population study and conservative follow-up.
+
+## New findings to explain first
+
+- **25 runs / 437,500 evaluations:** original 20 plus five conservative Spielberg seeds.
+- **All reached 350 generations:** computational completion, not necessarily driving success.
+- **Conservative champions:** four of five solve three laps; seed 44 never completes one lap.
+- **Spielberg last-20 population completion:** original 12.1%, fixed 16.6%, conservative 29.9%, medians of five run means.
+- **New-offspring completion:** original 4.46%, fixed 9.35%, conservative 26.98%, using the same endpoint summary.
+- **Elite copies:** conservative keeps two individuals, so the improvement is not caused by extra elite retention.
+- **Discovery trade-off:** conservative seed 43 first succeeds at evaluation 15,940; seed 44 never succeeds.
+- **Diversity:** all conservative runs stay in one species. The original full-NEAT Spielberg runs reach four or five.
+- **Fixed topology:** faster champion in four of five original seed pairs. Full NEAT already starts in that architecture class.
+- **Topology and weights:** identical fixed graphs give different pace. Stored gene counts can overstate the network actually evaluated.
+- **Times:** conditional on success; failed attempts have no completed-race lap time.
+
+Say: “The conservative settings improve how often offspring succeed in several runs, but reduce genetic spread and fail to discover a solution in one seed. Preserving a useful policy and finding one are different problems.”
+
+The [research article and reports](research/README.md) contain the new evidence. The reminders below refer to the original twenty-run population stage.
 
 ## Main message
 
@@ -87,10 +105,11 @@ Say: “The type of failure changed during learning. I can describe that shift, 
 - **Quartile band:** middle half of one population; not a confidence interval across seeds.
 - **Poor population performance:** does not establish low genetic diversity or excessive mutation.
 - **More generations:** no demonstrated guarantee of broader competence.
-- **Next:** species sizes and persistence, successful members by species, genetic-distance trends.
+- **Now checked:** reproduction, parent outcomes where recorded, species, effective topology and paired pace.
+- **Still open:** geometric and spatial interpretation of the original transfer results; transfer of conservative champions has not been tested.
 
 ## Closing sentence
 
-“The population analysis shows early discovery of successful controllers, but a persistent gap between the best individuals and the population centre. My next step is to connect that pattern to species and genetic diversity.”
+“The original search found good individuals without a broadly reliable population. The follow-up improves offspring reliability in several seeds, but also reveals weaker exploration. Fixed topology is a strong baseline for the information-rich task I implemented.”
 
 For the full explanation, see the [population synthesis](RESULTS_SYNTHESIS.md).

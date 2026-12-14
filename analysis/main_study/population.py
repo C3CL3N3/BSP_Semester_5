@@ -52,9 +52,9 @@ def spread(values, scale=1, digits=1):
 def report(path, title, sections):
     # Every block carries its own methods, evidence and limits. It can be read
     # alone, rather than relying on a final overview to explain the denominator.
-    intro = [f'# {title}', '', 'Analysis date: 3 December 2026.', '',
-             'The data source and exact execution command are recorded in [the reproducibility record](../REPRODUCE.md). '
-             'There are five independent training seeds per condition. Population members and repeated elites are not extra independent repeats.', '']
+    intro = [f'# {title}', '', 'Original population stage: 3 December 2026. Wording reviewed 14 December 2026.', '',
+             'The [execution record](../REPRODUCE.md) identifies the data and command. Each condition has five independent training seeds. '
+             'Population members and repeated elites are related measurements, not additional repeats.', '']
     path.write_text('\n'.join(intro + sections) + '\n', encoding='utf-8')
 
 
@@ -65,7 +65,7 @@ def audit_report(data, output):
     write_csv(output / BLOCKS[0] / 'runs.csv', data['runs'])
     sections = ['## Question', '', 'Are the individual evaluation records internally consistent with the saved generation, species and champion summaries?', '',
                 '## Method and reason', '',
-                'I first reused the frozen-source/configuration check, then read each run separately. I checked evaluation identity and order, lap and timing consistency, reward accounting, fixed-topology invariants, generation summaries, species membership and the selected champion. Reading one run at a time limits memory use and preserves serial evaluation order for time-to-first-success.', '',
+                'I checked the frozen source and settings before calculating results. I then read one run at a time and reconciled its individual outcomes with the generation, species and champion summaries. The checks cover evaluation order, timing, rewards and the fixed architecture. Reading runs separately also keeps the original order needed to locate first success.', '',
                 'Generation and species summaries were recomputed from individual evaluations. Integer counts and champion selection use exact comparisons. Recomputed floating-point aggregates use relative tolerance 1e-10 and absolute tolerance 1e-12. Reward components are checked against the frozen objective, including its fixed completion contribution of 2.', '',
                 '## Results', '',
                 f'{sum(r["evaluations"] for r in data["runs"]):,} evaluation rows across {len(data["runs"])} runs and {len(data["generations"]):,} complete populations were examined. '
@@ -75,7 +75,7 @@ def audit_report(data, output):
     if audit.examples:
         sections += ['', '## Discrepancies', ''] + ['- ' + x for x in audit.examples]
     sections += ['', '## Interpretation and limits', '',
-                 'Passing these checks supports using the records for the population analysis. It verifies accounting and identity, not physical realism, the optimality of the reward, or statistical independence. Repeated genome IDs across generations are allowed; duplicates within a generation are not.', '',
+                 'The checked records agree with their summaries. This establishes consistent accounting and identity, but it does not validate the physics or show that the reward is optimal. A retained genome can appear in several generations. The same genome cannot appear twice in one evaluated generation.', '',
                  'The raw recordings do not have a pre-existing checksum for every evaluation file. This execution records their current SHA-256 hashes so later reruns can establish which exact inputs were used. Frozen source/configuration checks provide a separate link to the training manifest.', '',
                  '## Saved evidence', '', '`checks.csv` lists every check category; `runs.csv` identifies each run. Input hashes, copied analysis source and software versions are stored one folder above this report.']
     report(output / BLOCKS[0] / 'REPORT.md', 'Block 1 Record reconciliation', sections)
@@ -89,7 +89,7 @@ def completion_report(data, output):
     write_csv(folder / 'first-success-and-endpoints.csv', data['runs'])
     sections = ['## Question', '', 'Does improvement reach the whole population, and how early does the first successful driver appear?', '',
                 '## Method and reason', '',
-                'I calculated one-, two- and three-lap completion fractions and progress distributions within each complete population of 50. Progress is divided by the full three-lap target distance, so one lap corresponds to about one third, not 100%. Rates refer to the current population, not all previous evaluations combined.', '',
+                'For each complete population of fifty, I counted members reaching one, two and three laps and summarised their validated progress. Progress is divided by the full three-lap distance, so one lap is about one third of the target. Each point describes the population evaluated at that stage.', '',
                 'Curves retain each seed. The black curve is the pointwise median of five seed-level values, not the trajectory of a particular run. Tables show the median and minimum-to-maximum range across five runs. The first-success event is the one-based serial evaluation position, verified against the generation ordering. The last-20-generation mean is an exploratory stability description, not a convergence test.', '',
                 '## Results', '', '| Condition | First success, evaluations | Final three-lap completion, % | Last 20 generations, % | Final median progress, % |',
                 '| --- | --- | --- | --- | --- |']
@@ -135,7 +135,7 @@ def fitness_report(data, output):
     write_csv(folder / 'fitness-and-components.csv', [{k: r[k] for k in fields} for r in data['checkpoints']])
     sections = ['## Question', '', 'Does the population centre improve with the champion, and which recorded rewards contribute to its score?', '',
                 '## Method and reason', '',
-                'I recomputed the mean, median and inclusive quartiles for each population. Every seed has its own panel, so the blue shaded band describes the middle half of one population, not uncertainty across seeds. Generation best and all-time best are separate curves.', '',
+                'I recalculated the fitness mean, median and inclusive quartiles within each population. Each seed has its own panel. Its shaded band contains the middle half of that population and does not show uncertainty across seeds. I draw generation best and all-time best separately.', '',
                 'For the component figure I averaged each contribution over 50 evaluated individuals, then averaged those run-level means across five seeds. The completion contribution is derived as twice the three-lap success rate. Pedal overlap is a positive recorded penalty and is plotted as a negative contribution. The record audit verifies that the components reconstruct total fitness.', '',
                 'Completed-run mean lap times include the standing-start lap. Population pace is conditional on successful members of the final generation; it is not the pace of the failures or a sample of independent repeats.', '',
                 '## Results', '',
@@ -162,7 +162,7 @@ def fitness_report(data, output):
                  '| --- | ---: | ---: | ---: |']
     sections += [f'| {r["run"]} | {r["final_successful_count"]}/50 | {fmt(r["final_successful_lap_median_s"], 2)} | {fmt(r["champion_lap_s"], 2)} |' for r in data['runs']]
     sections += ['', '## Interpretation and limits', '',
-                 'The completion reward introduces a large score change when a genome solves the full task. A rising population mean can therefore coexist with a much smaller change in the median when successes remain a minority. The per-seed curves and the completion report must be read together.', '',
+                 'Finishing the task adds a large completion contribution to fitness. A few successful drivers can therefore lift the mean while the median barely changes. The seed curves show how this score gap develops; the completion curves show how many individuals actually solve the task.', '',
                  'A small speed contribution is not evidence that the controller ignores speed, and the reward breakdown does not isolate a causal effect of a weight. Time reward is conditional on finishing. Faster conditional lap times are not an improvement in reliability unless the completion fraction also supports that reading.', '',
                  'Raw fitness and lap seconds are not used to rank different circuits. The reports describe the frozen objective; they do not justify changing reward settings after observing these results.']
     sections += ['', '## Size of the recorded contributions', '']
@@ -191,7 +191,7 @@ def failure_report(data, output):
     write_csv(folder / 'termination-checkpoints.csv', table)
     sections = ['## Question', '', 'Which outcomes still limit the population after learning, and how do they change from the initial population?', '',
                 '## Method and reason', '',
-                'I counted recorded termination reasons in every complete generation and checked them against the recorder. The stacked curves use the mean of five run-level fractions and include successful episodes in the denominator. The final-seed figure shows each run separately rather than hiding variation in the average.', '',
+                'I counted how every evaluated episode ended and checked those counts against the recorder. For each curve I average five run-level fractions, including completed episodes in the denominator. The final-population figure shows each seed, so differences between runs remain visible.', '',
                 'The CSV additionally gives a failure-only denominator. Successful episodes are excluded from that denominator and their failure-only fraction remains undefined. Missing categories are not silently treated as missing records: every evaluation must have one recognised terminal reason.', '',
                 '## Final population results', '',
                 '| Condition | ' + ' | '.join(r.replace('_', ' ') for r in observed) + ' |',
@@ -215,11 +215,11 @@ def failure_report(data, output):
                         f'{100 * st.mean(r[f"reason_{b}_rate"] for r in final):.1f} | {100 * st.mean(conditionals):.1f} |')
     sections += ['', 'This last table uses the mean across runs and chooses the dominant category using that mean. Failure-only means exclude any run with no failures; all denominators are retained in the CSV.', '',
                  '## Interpretation and limits', '',
-                 'The table shows a shift from initial inactivity to off-track failures. Off-track endings account for about half of each final population on average. This supports a change in the kind of failure during evolution, without identifying which control input caused the departure.', '',
+                 'The common ending changes from stalling initially to leaving the road later. Off-track outcomes account for about half of each final population on average. These records show how an episode ended; they do not identify which steering or pedal decision caused the departure.', '',
                  'An off-track outcome identifies the recorded terminal condition, not the precise cause of the driving mistake. Invalid progress is a gate/progress validation outcome and is kept as its own category. It must not be relabelled as a crash or automatically removed.', '',
                  'The population records do not contain every driving trajectory, tyre-force history or failure coordinate. This block cannot locate all failures on the circuit or establish whether steering, braking or grip caused them. Saved champions and transfer trajectories can support the later spatial analysis.', '',
                  '## Next analysis', '',
-                 'Species and genetic-distance histories can now be examined alongside population completion and failure patterns. Network structure, the paired fixed-topology comparison and detailed transfer interpretation remain separate analysis blocks.']
+                 'The December 14 research analysis now connects these results to reproduction, species, effective topology and the fixed-topology comparison. Detailed geometric and spatial interpretation of the original transfer tests remains separate work.']
     report(folder / 'REPORT.md', 'Block 4 Population failure modes', sections)
 
 
@@ -297,13 +297,13 @@ def main():
     if changed: raise RuntimeError(f'Source records changed during analysis: {changed}')
     metadata.update(status='complete', finished_utc=datetime.now(timezone.utc).isoformat(), inputs_unchanged=True)
     dump(output / 'RUN.json', metadata)
-    lines = ['# Population analysis', '', 'Completed 3 December 2026. Start with the block reports in this order:', '']
+    lines = ['# Population analysis', '', 'Original population stage: 3 December 2026. Prose reviewed 14 December; execution timestamps are in RUN.json. Read the blocks in this order:', '']
     lines += [f'{i}. [{title}]({block}/REPORT.md)' for i, (block, title) in enumerate(zip(BLOCKS,
               ['Record reconciliation', 'Completion and progress', 'Fitness and reward accounting', 'Failure modes']), 1)]
     lines += ['', 'The reports contain the methods, figures, computed tables, interpretation and limitations for each block.', '',
               'See [reproducibility details](REPRODUCE.md) for the exact command, code copies, tests and input hashes. '
               'The shared `generations.csv` contains the derived complete-population summaries. `checkpoint-individuals.csv` contains only the agreed checkpoint populations, including the initial population.', '',
-              'Species/diversity, detailed controller topology, the paired algorithm comparison and spatial transfer interpretation are the next blocks. They have not been completed by this execution.']
+              'This execution covers the original four population blocks. The separate December 14 research analysis adds reproduction, species, effective topology and the paired algorithm comparison. Spatial transfer interpretation remains unfinished.']
     lines += ['', '## Population findings', '',
               f'The audit reconciled {sum(r["evaluations"] for r in data["runs"]):,} evaluations and {len(data["generations"]):,} complete populations with no failed checks. '
               'First successful drivers appeared early, but final-generation success remained a minority. The final condition medians of three-lap completion were:', '']

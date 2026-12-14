@@ -1,6 +1,15 @@
 # Studying training outputs
 
-The [main study analysis plan](ANALYSIS_PLAN.md) starts with population evolution, then covers species, controller structure, the fixed-topology comparison and the remaining transfer experiment.
+The [main study analysis plan](ANALYSIS_PLAN.md) starts with the population, then examines species, controller structure, the fixed-topology comparison and circuit transfer.
+
+The latest [research analysis](research/README.md), dated 14 December, adds the five conservative Spielberg runs. It covers reproduction, parent outcomes, species, effective topology and champion/population pace, with six block reports and a LaTeX article. The original population findings remain part of the evidence; the conservative condition is a later exploratory comparison.
+
+```sh
+.venv/bin/python -m unittest tests.test_evolution_analysis tests.test_population_analysis
+.venv/bin/python analysis/main_study/evolution.py --output analysis/reports/evolution-rerun
+```
+
+The script saves input and source hashes, exact code copies, CSV tables, vector figures and one report per block. It starts no training or new simulator episodes. It loads only the trusted local champion pickles to inspect their effective networks. The individual recordings remain in `outputs/` and are excluded from Git.
 
 For a readable account of the four completed population-analysis blocks, see the [population synthesis and meeting notes](RESULTS_SYNTHESIS.md). It explains record consistency, completion/progress, fitness/rewards and failure modes, with a short speaking version and likely questions.
 
@@ -28,7 +37,7 @@ Reproduce the population stage into a new folder:
 .venv/bin/python analysis/main_study/population.py outputs/study-20261126-053354-965748Z --output analysis/reports/population-rerun
 ```
 
-Species/diversity, detailed controller topology, the paired algorithm comparison and spatial transfer interpretation remain the next analysis blocks.
+The December 14 analysis completes the species, reproduction, saved-network and paired-algorithm blocks. The original transfer episodes are complete; the detailed geometry and spatial interpretation remain to be analysed. The new conservative champions have not been tested for transfer.
 
 ## One run
 

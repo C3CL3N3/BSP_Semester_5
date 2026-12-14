@@ -1,6 +1,14 @@
 # Conservative evolution experiment
 
-8 December 2026. Branch: `experiment/conservative-evolution`.
+Updated 14 December 2026. Branch: `experiment/conservative-evolution`.
+
+## Five-seed result
+
+The Mac mini follow-up is complete: Spielberg, seeds 42–46, three laps, population 50 and 350 generations per run. All five reached 17,500 evaluations. Four produced successful champions; seed 44 never completed a lap.
+
+The median completion over the final twenty generations is 29.9%, compared with 12.1% for original Spielberg full NEAT. For new offspring it is 26.98%, compared with 4.46%. This improvement comes with two retained individuals, rather than a larger elite quota. But every conservative run stays in one species. Seed 43 first succeeds at evaluation 15,940, seed 45 at 5,882 and seed 44 never succeeds. The profile improves retention in several seeds without providing reliable discovery in all five.
+
+The [research document](../research/README.md) contains the reproduction, species, effective topology and pace analysis. The earlier diagnostic and one-seed comparison below explain why I tested this profile; their encouraging results are not a substitute for the five-seed result.
 
 The population analysis found successful champions alongside low completion in the evaluated populations. This branch tests whether smaller, less frequent mutations preserve useful control behaviour in offspring. It is a development experiment, separate from the completed main study.
 
@@ -71,7 +79,7 @@ The [diagnostic report](../../outputs/evolution-inheritance-20261208/REPORT.md),
 
 ## Seed 42 training check
 
-The fresh paired comparison was launched on 8 December in `outputs/evolution-pair-s42-20261208/`: reference and conservative profiles, fifty generations and 2,500 finished evaluations per profile, with a two-hour training cap each. Both runs use the frozen Spielberg task and start from exactly matched numerical populations. Generation 0 also produced identical best and mean fitness.
+The fresh paired comparison finished in `outputs/evolution-pair-s42-20261208/`. Its limits were fifty generations, 2,500 evaluations and a two-hour training cap per profile. Reference finished fifty generations; conservative reached eleven complete generations before the time cap. The largest common complete-generation budget is 550 evaluations. Both runs used the frozen Spielberg task and matched numerical initial populations. Generation 0 also produced identical best and mean fitness.
 
 The saved runner [run_pair.py](run_pair.py) freezes the training source, both configs, seed, versions and initial-population hashes before starting two processes. On completion it automatically writes `REPORT.md`, `comparison.csv` and `comparison.png` in that output folder. If a run is time-capped, comparisons use the largest shared complete-generation evaluation budget. A run error or interruption is retained for inspection.
 
@@ -103,11 +111,19 @@ Use the frozen Spielberg task config to retain its exact study geometry and epis
 .venv/bin/python train.py --config outputs/study-20261126-053354-965748Z/runs/spielberg-s42-full/config.json --neat-config neat.cfg --seed 42 --generations 50 --max-evaluations 2500 --budget-seconds 7200 --render-every 25 --name evolution-conservative
 ```
 
-These commands have a two-hour training cap each; a capped run must be compared only at shared completed budgets. They are provided for the next comparison, not automatically launched by creating this branch. Repeat pairs with additional seeds before claiming a general improvement.
+These commands have a two-hour training cap each. Compare capped runs only at shared completed budgets. They are reproduction examples for the short development check; the completed five-seed follow-up is the current evidence.
 
 Compare first three-lap success, population median progress/fitness, population completion, offspring completion and champion lap time. Keep genetic-distance and species histories visible so improved short-term retention is not confused with healthy long-term exploration. Do not select a winner from a single champion or a larger fraction of retained elites.
 
 ## Verification
+
+### Runtime planning on the Mac mini
+
+The earlier four-day queue projection was based on one successful development seed and is superseded by the completed runs. Their training times were 25.60, 2.29, 0.85, 11.93 and 13.85 hours for seeds 42–46, or 54.52 summed process-hours. The queue ran up to three jobs at once; summed process-hours are not elapsed queue time.
+
+Seed 44 was cheap because its episodes failed early. Seed 43 spent most of its budget without success. Compute time therefore depends strongly on the search trajectory and cannot be interpreted as algorithm quality by itself. The 72-hour cap remains per seed, with final replay/baseline work outside the training cap.
+
+### Checks
 
 ```sh
 .venv/bin/python -m unittest tests.test_evolution_strategy tests.test_train tests.test_population_stats tests.test_manage_runs
