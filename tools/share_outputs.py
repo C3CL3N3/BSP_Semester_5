@@ -23,6 +23,7 @@ REPO = 'C3CL3N3/BSP_Semester_5'
 MAIN = 'study-20261126-053354-965748Z'
 OTHER = ['conservative-spielberg-20261210-125759-626255Z', 'transfer-study-20261202',
          'evolution-pair-s42-20261208', 'evolution-inheritance-20261208']
+PART_BYTES = 16 * 1024**2
 
 
 def sha(path):
@@ -57,6 +58,62 @@ def verify(archive, expected):
                 raise ValueError(f'Archive content differs: {member.name}')
     if observed != set(expected):
         raise ValueError('Archive members missing')
+
+
+def split_existing(folder):
+    """Keep the verified archive bytes, with small resumable download assets."""
+    path = folder / 'recordings-manifest.json'
+    manifest = json.loads(path.read_text())
+    manifest['schema_version'] = 2
+    assets = []
+    for entry in manifest['archives']:
+        archive = folder / entry['name']
+        if sha(archive) != entry['sha256']:
+            raise ValueError(f'Original archive changed: {archive.name}')
+        if entry['bytes'] <= PART_BYTES:
+            assets.append(entry)
+            continue
+        parts = []
+        with archive.open('rb') as handle:
+            for index in range(1, 1000):
+                content = handle.read(PART_BYTES)
+                if not content:
+                    break
+                name = entry['name'] + f'.part{index:03d}'
+                part = folder / name
+                part.write_bytes(content)
+                parts.append(dict(name=name, bytes=len(content), sha256=hashlib.sha256(content).hexdigest(),
+                                  url=f'https://github.com/{REPO}/releases/download/{TAG}/{name}'))
+        entry['parts'] = parts
+        entry.pop('url', None)
+        assets.extend(parts)
+        print(f'{entry["name"]}: {len(parts)} verified parts.', flush=True)
+    path.write_text(json.dumps(manifest, indent=2) + '\n')
+    (folder / 'SHA256SUMS.txt').write_text(''.join(f'{a["sha256"]}  {a["name"]}\n' for a in assets))
+    print(f'{len(assets)} download assets; total archive bytes unchanged.')
+
+
+def assemble(folder, entry):
+    target = folder / entry['name']
+    if target.exists() or 'parts' not in entry:
+        return target
+    # Validate each part before joining, then validate the original archive.
+    for part in entry['parts']:
+        path = folder / part['name']
+        if path.stat().st_size != part['bytes'] or sha(path) != part['sha256']:
+            raise ValueError(f'Changed archive part: {path.name}')
+    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as out:
+        temp = Path(out.name)
+        for part in entry['parts']:
+            with (folder / part['name']).open('rb') as content:
+                shutil.copyfileobj(content, out)
+    try:
+        if temp.stat().st_size != entry['bytes'] or sha(temp) != entry['sha256']:
+            raise ValueError(f'Reassembled archive differs: {entry["name"]}')
+        temp.rename(target)
+    finally:
+        temp.unlink(missing_ok=True)
+    return target
 
 
 def pack(destination):
@@ -113,7 +170,7 @@ def pack(destination):
 def restore(folder, verify_only=False):
     manifest = json.loads((folder / 'recordings-manifest.json').read_text())
     for entry in manifest['archives']:
-        archive = folder / entry['name']
+        archive = assemble(folder, entry)
         if archive.stat().st_size != entry['bytes'] or sha(archive) != entry['sha256']:
             raise ValueError(f'Wrong archive bytes: {archive.name}')
         verify(archive, entry['files'])
@@ -155,7 +212,16 @@ def download(folder):
     manifest = json.loads(manifest_path.read_text())
     folder.mkdir(parents=True, exist_ok=True)
     shutil.copy2(manifest_path, folder / 'recordings-manifest.json')
+    missing = []
     for entry in manifest['archives']:
+        path = folder / entry['name']
+        if path.exists():
+            if sha(path) != entry['sha256']:
+                raise FileExistsError(f'Existing different archive retained: {path}')
+        else:
+            missing.append(entry)
+    assets = [part for entry in missing for part in entry.get('parts', [entry])]
+    for entry in assets:
         path = folder / entry['name']
         if path.exists():
             if sha(path) != entry['sha256']:
@@ -175,6 +241,8 @@ def download(folder):
         except BaseException:
             partial.unlink(missing_ok=True)
             raise
+    for entry in manifest['archives']:
+        assemble(folder, entry)
     print(f'Downloads verified. Restore with: python tools/share_outputs.py --restore {folder}')
 
 
@@ -184,14 +252,17 @@ def main():
     modes.add_argument('--pack', type=Path)
     modes.add_argument('--restore', type=Path)
     modes.add_argument('--download', type=Path)
+    modes.add_argument('--split-existing', type=Path, help='Split verified local archives into 16 MiB release assets')
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args()
     if args.pack:
         pack(args.pack.resolve())
     elif args.restore:
         restore(args.restore.resolve(), args.verify_only)
-    else:
+    elif args.download:
         download(args.download.resolve())
+    else:
+        split_existing(args.split_existing.resolve())
 
 
 if __name__ == '__main__':

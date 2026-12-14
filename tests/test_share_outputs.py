@@ -26,6 +26,31 @@ def archive_fixture(base, name='outputs/study/result.json', payload=b'{"fitness"
 
 
 class ShareOutputsTests(unittest.TestCase):
+    def test_parts_reassemble_exact_archive_before_restoring(self):
+        with tempfile.TemporaryDirectory() as temp:
+            download, archive, entry = archive_fixture(Path(temp))
+            original = archive.read_bytes()
+            parts = []
+            for i, start in enumerate(range(0, len(original), 32), 1):
+                content = original[start:start + 32]
+                name = archive.name + f'.part{i:03d}'
+                (download / name).write_bytes(content)
+                parts.append(dict(name=name, bytes=len(content), sha256=hashlib.sha256(content).hexdigest()))
+            entry['parts'] = parts
+            archive.unlink()
+            self.assertEqual(sharing.assemble(download, entry).read_bytes(), original)
+
+    def test_changed_part_is_rejected_without_creating_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            part = folder / 'data.part001'
+            part.write_bytes(b'changed')
+            entry = dict(name='data.tar.gz', bytes=8, sha256='0' * 64,
+                         parts=[dict(name=part.name, bytes=8, sha256='0' * 64)])
+            with self.assertRaisesRegex(ValueError, 'Changed archive part'):
+                sharing.assemble(folder, entry)
+            self.assertFalse((folder / 'data.tar.gz').exists())
+
     def test_roundtrip_keeps_native_paths_and_accepts_identical_existing_file(self):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)

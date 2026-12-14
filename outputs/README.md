@@ -2,7 +2,7 @@
 
 The saved training and transfer outputs are available in the repository's [study recordings release](https://github.com/C3CL3N3/BSP_Semester_5/releases/tag/study-recordings-20261214).
 
-The downloads contain 2,391 original files: 4.50 GiB before compression, about 1.12 GiB as nine archives. Large recordings are release assets rather than Git blobs. Cloning the repository gets this index and the checksum manifest; downloading the release gets the recordings.
+The downloads contain 2,391 original files: 4.50 GiB before compression, about 1.12 GiB as nine logical archives. The larger archives are delivered as 16 MiB parts for reliable retries. The helper reassembles their exact original bytes. Large recordings are release assets rather than Git blobs. Cloning gets this index and the manifest; downloading the release gets the recordings.
 
 | Archive | Contents |
 | --- | --- |
@@ -29,6 +29,6 @@ python tools/share_outputs.py --restore dist/study-recordings-20261214
 
 No additional Python packages are needed for download/restoration. The helper uses [the committed manifest](recordings-manifest.json) to check archive and per-file SHA-256 hashes. It restores the original `outputs/<batch>/` paths and retains existing matching files. Different existing files are never overwritten.
 
-All five main-study archives are needed to reconstruct the complete main batch. Alternatively, download the archives and release manifest manually, then run `--restore` with that directory. `--verify-only` checks an archive set without extracting it.
+All five main-study archives are needed to reconstruct the complete main batch. For manual download, get every `.tar.gz` and `.partNNN` asset plus the release manifest, then run `--restore` with that directory. It joins any parts before checking and extracting. `--verify-only` checks an archive set without extracting it.
 
 The [analysis commands](../analysis/research/REPRODUCE.md) then work with the original folder names. Saved pickle genomes belong to these recordings; loading a champion replays a controller and does not resume a saved population.

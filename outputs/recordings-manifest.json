@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "release_tag": "study-recordings-20261214",
   "repository": "C3CL3N3/BSP_Semester_5",
   "created_utc": "2026-12-14T19:54:25.244878+00:00",
@@ -2010,7 +2010,98 @@
           "sha256": "e83258b7f3ef373eb8ed272fcdcc7d5ef42014782e3af5fdad534b735c0e92be"
         }
       },
-      "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz"
+      "parts": [
+        {
+          "name": "main-study-spielberg-full.tar.gz.part001",
+          "bytes": 16777216,
+          "sha256": "fe6abcb761d63fcb76aea55fdf87688d5efaa4e9effc4e60d7f9ce3bd55e0b9b",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part001"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part002",
+          "bytes": 16777216,
+          "sha256": "ce6e6cf1c0cefc656b83ca146716f549d73c05f1fde29dd3d569b6bf53632e1e",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part002"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part003",
+          "bytes": 16777216,
+          "sha256": "44d781a4a44b2c57bcb2fc2c37217a675343c72a318dcd931d05d2704e3f1606",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part003"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part004",
+          "bytes": 16777216,
+          "sha256": "d6b3af94bab8466052f001af9cc1e5cabc24dc1e3e94c0408dbafaac89c9b73a",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part004"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part005",
+          "bytes": 16777216,
+          "sha256": "77b324405c9fb7d313a1fbecad16c33ae3516e261134028d9a253d94d53097ef",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part005"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part006",
+          "bytes": 16777216,
+          "sha256": "df00dd917df5152c99ee8d16a3b7f4939e6633c35f73664d9cd3f4b324c1823c",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part006"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part007",
+          "bytes": 16777216,
+          "sha256": "cd6be04ff965f74684c48af8487a290aac34c4a27c4ac7eea113a28039546dda",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part007"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part008",
+          "bytes": 16777216,
+          "sha256": "87aa5d8b55ffabee277daa34b79218760373bf8b5980f10b43a06e74b56b3e42",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part008"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part009",
+          "bytes": 16777216,
+          "sha256": "daee38fc7b89a6026e02958a3c7c75597e58203f5769ad7bfb2cbc20e0e91328",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part009"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part010",
+          "bytes": 16777216,
+          "sha256": "dc4f3066fae1fbfc1fc427a3bdfa0e76243da393c452fbbaaaeeb3f92b334e55",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part010"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part011",
+          "bytes": 16777216,
+          "sha256": "daa0769ee67f6b7642870f0fac2782bfcd5d4293ef5b04ec2d5d38d754cb0555",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part011"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part012",
+          "bytes": 16777216,
+          "sha256": "00ef6fb17d24b0bc0f198c31f447e111d45abdd880e0c8923a2df00fabba016c",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part012"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part013",
+          "bytes": 16777216,
+          "sha256": "b59e3ce9c7935059604aafeca71cf32954eeb3da80947ccdb1c5004b7a1772f1",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part013"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part014",
+          "bytes": 16777216,
+          "sha256": "a6238cdd1659c90c64d021c270d8d2e649931a03588ed04a0e6bd904f951557a",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part014"
+        },
+        {
+          "name": "main-study-spielberg-full.tar.gz.part015",
+          "bytes": 12273535,
+          "sha256": "c3800d12f552765bb6743f7b82265e84a7db778fe71a4f096a43d9fb5fbbd959",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-full.tar.gz.part015"
+        }
+      ]
     },
     {
       "name": "main-study-monza-full.tar.gz",
@@ -3678,7 +3769,104 @@
           "sha256": "e83258b7f3ef373eb8ed272fcdcc7d5ef42014782e3af5fdad534b735c0e92be"
         }
       },
-      "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz"
+      "parts": [
+        {
+          "name": "main-study-monza-full.tar.gz.part001",
+          "bytes": 16777216,
+          "sha256": "354d84bf4cfab8a66d403aacde131db89f285540f89b31543a7d361714e75aea",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part001"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part002",
+          "bytes": 16777216,
+          "sha256": "2128400c8437f38d046334b26bc38fa90b1356bca6fbc01dab1abba779806686",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part002"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part003",
+          "bytes": 16777216,
+          "sha256": "fd23f523dd580bd8bf08d37ba3474e43afeac4b9efbc77963f9826b17bd6199e",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part003"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part004",
+          "bytes": 16777216,
+          "sha256": "62b62b0c0ff178d57e29a642f8553616d0e5742169fa63640aa3cb5b433025c6",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part004"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part005",
+          "bytes": 16777216,
+          "sha256": "8cc7860c663e5cd3e2dd14bc331164401921baa5ecc8254afa2ddca5af66bd92",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part005"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part006",
+          "bytes": 16777216,
+          "sha256": "9bd043b33655ee55c581be3968d0580ea9245e6eb18fbbf9fde5e9cc33f7fd4e",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part006"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part007",
+          "bytes": 16777216,
+          "sha256": "8042f99ad05d610f66df80df2925cea8c7aeb2bdf665ebf24d2bcb4695071266",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part007"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part008",
+          "bytes": 16777216,
+          "sha256": "fd08b7b347c28c4b14f2ad3e6da65c0672a73ea94da9ecacd179faf76b6a946e",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part008"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part009",
+          "bytes": 16777216,
+          "sha256": "6079a507c2bf971e4392d5a34e227a40f29d30f48b08e9b56e807ee91f995ef3",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part009"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part010",
+          "bytes": 16777216,
+          "sha256": "e8b45fffc00348e68b03d0bacc0b1a5073a72c5009359d113636fdd123e8b175",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part010"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part011",
+          "bytes": 16777216,
+          "sha256": "c09577bdab47ec3c52ba9cadc99e03840c470993cb25f7ea25a081e5b80f7430",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part011"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part012",
+          "bytes": 16777216,
+          "sha256": "43879bae6d4a0c2c1bdfd6f355c2f9fb41c7f7bb0d33a3dbe5148d659f32f80b",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part012"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part013",
+          "bytes": 16777216,
+          "sha256": "7161944577e061a2dde324a5c09f8791d9a333b2b87b212027515ba78fc2cfea",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part013"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part014",
+          "bytes": 16777216,
+          "sha256": "660456da09d5b6df5c9875b5333f43cd72024aeb950912e469e24f22f0869116",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part014"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part015",
+          "bytes": 16777216,
+          "sha256": "cc313f80b7b345749afbfc5d0c00ed7f0271fa9bdd76438c14a93ea2650bda6e",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part015"
+        },
+        {
+          "name": "main-study-monza-full.tar.gz.part016",
+          "bytes": 10248171,
+          "sha256": "f3ebdd15fffcad84bc3a2f7c7e2d6ceabc482d90b9fd7bf5ecf2c679b755a0da",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-monza-full.tar.gz.part016"
+        }
+      ]
     },
     {
       "name": "main-study-budapest-full.tar.gz",
@@ -5346,7 +5534,98 @@
           "sha256": "e83258b7f3ef373eb8ed272fcdcc7d5ef42014782e3af5fdad534b735c0e92be"
         }
       },
-      "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz"
+      "parts": [
+        {
+          "name": "main-study-budapest-full.tar.gz.part001",
+          "bytes": 16777216,
+          "sha256": "722992431938ea63addb5ce332f7b6156557d6adb16eda02eb93cdbf0eb1466b",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part001"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part002",
+          "bytes": 16777216,
+          "sha256": "4c8f71aaaf5a99c1b7d766c725e829eac2224dc0a57ce2103f2f66ea6d95c700",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part002"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part003",
+          "bytes": 16777216,
+          "sha256": "1b7f1cdefb36533b55e8d507dc299a88621895f5d18957403661d6d5217cf041",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part003"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part004",
+          "bytes": 16777216,
+          "sha256": "e8b925476777f5fdd684caced9cba4057618bcc8e5a50709e3cac5b3401ce726",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part004"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part005",
+          "bytes": 16777216,
+          "sha256": "68d6443743b37969e363d580c66c34d893abbf3bfd2a6e2db424e8b3bff7cc25",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part005"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part006",
+          "bytes": 16777216,
+          "sha256": "4ba1ad51f961cf18963e8b87f035707146d423098f0d9beaffd7c37769f0f9ee",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part006"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part007",
+          "bytes": 16777216,
+          "sha256": "b80d1b775697e3ff420ce11a902a96b0c57929858406918c162e1d42447f63df",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part007"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part008",
+          "bytes": 16777216,
+          "sha256": "45d60950664f11f40e44014d835557244315a91ab437be4ac6d782f53656624f",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part008"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part009",
+          "bytes": 16777216,
+          "sha256": "ca5af46bd7151448326046921029f502c8d813410e1a21b7974ac9c412c0de53",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part009"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part010",
+          "bytes": 16777216,
+          "sha256": "e0c1cad09aad685de356d55b8fedd38a542629552eafc658f7e732801094d7d7",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part010"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part011",
+          "bytes": 16777216,
+          "sha256": "4c650b1c36f3f02ad6ba7b96bc717684598962819d32515db239a118a7794071",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part011"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part012",
+          "bytes": 16777216,
+          "sha256": "3d21b772f895bbaa6d6a9509ea30226e9471f043e419d4ec3a218130e0be5ea8",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part012"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part013",
+          "bytes": 16777216,
+          "sha256": "35258ce784abd8e3aa5d586c1a810c7ee7fa8ee8c2e4422bc03eeb206e9efd06",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part013"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part014",
+          "bytes": 16777216,
+          "sha256": "4e4db0c06774ca96a3d9cc3d9ee56b8cd302aa8f60b148071db240d4f588b8a6",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part014"
+        },
+        {
+          "name": "main-study-budapest-full.tar.gz.part015",
+          "bytes": 1713306,
+          "sha256": "80a6ed0342da7fad510acda998d8fc154de38c591effd7458348b0d0846a4831",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-budapest-full.tar.gz.part015"
+        }
+      ]
     },
     {
       "name": "main-study-spielberg-fixed.tar.gz",
@@ -7014,7 +7293,92 @@
           "sha256": "e83258b7f3ef373eb8ed272fcdcc7d5ef42014782e3af5fdad534b735c0e92be"
         }
       },
-      "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz"
+      "parts": [
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part001",
+          "bytes": 16777216,
+          "sha256": "9cd0795e3c82b5eab2e98d63414c737c3e972c291c38f8fde039724653a12043",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part001"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part002",
+          "bytes": 16777216,
+          "sha256": "e9b0615bd733972b5e88d36c86dc540738c09d83509ae11d431e36a30fd55417",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part002"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part003",
+          "bytes": 16777216,
+          "sha256": "fee219436e3904bee986b150261eb330b335be7e76d07b8ca73cd26267b6251a",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part003"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part004",
+          "bytes": 16777216,
+          "sha256": "17fc9d7c51a157eb992979f8d39fec783e12d8210c76abc03efbd0a6aebc656c",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part004"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part005",
+          "bytes": 16777216,
+          "sha256": "bfbdd242c5fdac3737a6defdd63a08ba2326cbf06291aa804786900cb0bef314",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part005"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part006",
+          "bytes": 16777216,
+          "sha256": "799b8b3e66dbd34b56f2b18c1b741ecb13397a1c9e5c5d7b230de02885349e0f",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part006"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part007",
+          "bytes": 16777216,
+          "sha256": "f8d982318ca0cedc7e9a4d75e5e0045523f2f148f3eb2c3648b8561f639e213d",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part007"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part008",
+          "bytes": 16777216,
+          "sha256": "0b4a6808dc23fbf5d8677613d6c206a9e6eba1437de5d9a135e15ad3560c436b",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part008"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part009",
+          "bytes": 16777216,
+          "sha256": "0d7bad09cdf59229468ef0d028cad2abe94635f45638f2c642ecd4200d3d2abf",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part009"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part010",
+          "bytes": 16777216,
+          "sha256": "acde795464e2d16a83a867f7516f11e79ec28409e6c1df90074cdfc24f430026",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part010"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part011",
+          "bytes": 16777216,
+          "sha256": "c9fb2c5ad49204d92d1b8f5d7cba7e8dc1c305a11d122b078a4b8df1ac244cad",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part011"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part012",
+          "bytes": 16777216,
+          "sha256": "dbcb0b4ebc3668d01c10156e153555ec2dd62a69dfb92fe5f252b928836655f1",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part012"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part013",
+          "bytes": 16777216,
+          "sha256": "b12c602ba9ec1d034357535d4e0218083e4c63be3193ef3d6ccda35ff6706ee0",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part013"
+        },
+        {
+          "name": "main-study-spielberg-fixed.tar.gz.part014",
+          "bytes": 14091158,
+          "sha256": "f8f3c7a7f22fcfeebbaa5b772323113bb0c47c15b621c132276b79a50232a92e",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/main-study-spielberg-fixed.tar.gz.part014"
+        }
+      ]
     },
     {
       "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz",
@@ -8826,7 +9190,56 @@
           "sha256": "599d5f5d6d24df2db7419b922a6a712363114d65a8af0e575988fdf2910f562e"
         }
       },
-      "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz"
+      "parts": [
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part001",
+          "bytes": 16777216,
+          "sha256": "620bd6fd5e54653b5c224ae936310d8448f9c4597df03dbc9e4b0cc3e7001942",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part001"
+        },
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part002",
+          "bytes": 16777216,
+          "sha256": "5c996f7929428287f89ed5bb6a4cabce11ccc5be942bd1393cb84841f7cfd5f4",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part002"
+        },
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part003",
+          "bytes": 16777216,
+          "sha256": "07156dc87838f2b116c112a2c8b3882caa236ba15f788b78a79fd52b52169c06",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part003"
+        },
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part004",
+          "bytes": 16777216,
+          "sha256": "1ef1e2f04c5310f1a2e9f32857e240fda93f5c49dfd073d45aa02302300659d3",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part004"
+        },
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part005",
+          "bytes": 16777216,
+          "sha256": "1290671643ad30da7c406ab6f45ad90339352cb0a78472f1324d1aa6ef82d34e",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part005"
+        },
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part006",
+          "bytes": 16777216,
+          "sha256": "f31d082fd2b2b39311f6c78aa4d6e49cc8a6c14ae48c5e5fee4ab6a34dd4ad8f",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part006"
+        },
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part007",
+          "bytes": 16777216,
+          "sha256": "6265671c52419e39dd8930f1dedb511d241c174228dfe3dd5ba24568816f7bd3",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part007"
+        },
+        {
+          "name": "conservative-spielberg-20261210-125759-626255Z.tar.gz.part008",
+          "bytes": 13851652,
+          "sha256": "fef10dd1407d85620533153a2b2e4cfe2d52609ef2d5c4259ddbb55aa603c783",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/conservative-spielberg-20261210-125759-626255Z.tar.gz.part008"
+        }
+      ]
     },
     {
       "name": "transfer-study-20261202.tar.gz",
@@ -9350,7 +9763,38 @@
           "sha256": "380102e270a736079c031197e9e38ec23776e68b588b99fe358a3c64787fdc22"
         }
       },
-      "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/transfer-study-20261202.tar.gz"
+      "parts": [
+        {
+          "name": "transfer-study-20261202.tar.gz.part001",
+          "bytes": 16777216,
+          "sha256": "b854fca2711d7311045b7e7095ec2bc7e41ceb215c982c01e263964522c576e2",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/transfer-study-20261202.tar.gz.part001"
+        },
+        {
+          "name": "transfer-study-20261202.tar.gz.part002",
+          "bytes": 16777216,
+          "sha256": "865c2f1bea9227484dbeea5d807caa3a3643dfd4201b424e876f50dca8d3ba11",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/transfer-study-20261202.tar.gz.part002"
+        },
+        {
+          "name": "transfer-study-20261202.tar.gz.part003",
+          "bytes": 16777216,
+          "sha256": "381efc251b57efa6704f1c02cd3643cc2599c759ce10f41afeff1ae251fe9498",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/transfer-study-20261202.tar.gz.part003"
+        },
+        {
+          "name": "transfer-study-20261202.tar.gz.part004",
+          "bytes": 16777216,
+          "sha256": "60b9c1b5c7b36ff16f87470a9f20697ab7231c5b4fd1b5ce4ab80e783e85acbb",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/transfer-study-20261202.tar.gz.part004"
+        },
+        {
+          "name": "transfer-study-20261202.tar.gz.part005",
+          "bytes": 9012885,
+          "sha256": "a7c00c90f6e035c6bc36ab1a0eecc4b9c436bb0059f99b7f942d306c2206bad4",
+          "url": "https://github.com/C3CL3N3/BSP_Semester_5/releases/download/study-recordings-20261214/transfer-study-20261202.tar.gz.part005"
+        }
+      ]
     },
     {
       "name": "evolution-pair-s42-20261208.tar.gz",
