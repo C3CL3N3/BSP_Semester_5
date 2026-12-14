@@ -13,10 +13,6 @@ The current [research notes](research/README.md), dated 14 December, add the fiv
 
 The script saves input and source hashes, exact code copies, CSV tables, vector figures and research notes. It starts no training or new simulator episodes. It loads only the trusted local champion pickles to inspect their effective networks. Individual recordings restore into `outputs/` from the release downloads; they are not stored as Git blobs.
 
-For a readable account of the four completed population-analysis blocks, see the [population synthesis and meeting notes](RESULTS_SYNTHESIS.md). It explains record consistency, completion/progress, fitness/rewards and failure modes, with a short speaking version and likely questions.
-
-The separate [meeting keyword sheet](POPULATION_MEETING_KEYWORDS.md) provides short prompts, key numbers and figure links to keep open during the discussion.
-
 I use `analysis/study.py` to inspect population records after training. It reads JSON and settings, exports CSV tables and draws figures. It does not run the simulator, load pickle genomes or modify the training folders. The separate network analysis described above reads saved champion genomes.
 
 Run these commands from the project root, with the same virtual environment used for training. No additional packages are needed.
